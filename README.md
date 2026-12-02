@@ -8,14 +8,14 @@ No code runs on your system. The runbook is a set of shell blocks you paste into
 
 | File | What it is |
 | ---- | ---------- |
-| `runbook3.md` | The runbook (Markdown). Two sections: Setup and Run-report |
-| `runbook3.html` | The same runbook as one HTML page, with Copy buttons on the code blocks |
+| [`runbook3.md`](runbook3.md) | The runbook (Markdown). Two sections: Setup and Run-report |
+| [`runbook3.html`](runbook3.html) | The same runbook as one HTML page, with Copy buttons on the code blocks |
 | `SKILL.md` | The hunt steps and report format that Claude follows |
 | `destinations.txt` | The watchlist of AI providers and their hosts. Last checked 2026-11-26 |
 
 ## Use
 
-1. Read `runbook3.md` (or open `runbook3.html`).
+1. Read [`runbook3.md`](runbook3.md), or [view the HTML version rendered](https://htmlpreview.github.io/?https://github.com/i4ops/public/blob/main/runbook3.html). GitHub shows `runbook3.html` as source; to open it as a page, download it or use the rendered link.
 2. Setup: copy `SKILL.md` and `destinations.txt` into `~/i4departure2/` as the runbook describes, then follow steps 1 and 2.
 3. Run-report: follow step 3 to consolidate your logs and produce `report.md`, `findings.csv` and `identity-key.csv`. Step 4 is an optional test with a harmless file.
 
