@@ -1,0 +1,5 @@
+# Sensitive hunt data: never commit
+specs/
+report/
+testme/
+output/

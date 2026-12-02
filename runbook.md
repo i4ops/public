@@ -241,7 +241,7 @@ Destinations: ~/i4departure/destinations.txt
 Data: every file listed in ~/i4departure/specs/manifest.csv. Check each SHA-256 first. If a file is missing or a hash differs, stop and tell me.
 Time zone: this machine's local time zone, read from /etc/timezone or, if that file is missing, from the offset shown by date +%z.
 Identity sources: /etc/passwd, /etc/group, /etc/hosts
-Output folder: ~/i4departure/report
+Output folder: ~/i4departure/report (create it with mode 700 if it is missing)
 Report file name: report.md. Replace the files of any earlier run in that folder.
 Use only the shell tools the instructions list. Do not use Python or create script files.
 Do not save intermediate results. Delete the work folder before the run ends.
@@ -290,7 +290,7 @@ This checks that a real attachment to ChatGPT appears in the report. It sends on
 In a terminal, create the file:
 
 ```
-(umask 077; echo "this is a i4ops test" > ~/i4departure/testme/testme.txt; cat ~/i4departure/testme/testme.txt; wc -c ~/i4departure/testme/testme.txt; sha256sum ~/i4departure/testme/testme.txt)
+(umask 077; mkdir -p ~/i4departure/testme; chmod 700 ~/i4departure ~/i4departure/testme; echo "this is a i4ops test" > ~/i4departure/testme/testme.txt; cat ~/i4departure/testme/testme.txt; wc -c ~/i4departure/testme/testme.txt; sha256sum ~/i4departure/testme/testme.txt)
 ```
 
 Do this yourself in Chrome or Brave. Menu names vary by version.
@@ -299,7 +299,7 @@ Do this yourself in Chrome or Brave. Menu names vary by version.
 2. Open developer tools (F12), select the Network tab and turn on "Preserve log". Reload the page.
 3. Attach `~/i4departure/testme/testme.txt`, type `i4ops test` and send.
 4. After the reply appears, export the network log as HAR with content. Do not choose an option that includes sensitive data such as cookies or sign-in headers.
-5. Save it as `~/i4departure/testme/testme.har`.
+5. Save it as `~/i4departure/testme/testme.har`. The folder must exist: the command above creates it. If the browser runs on another machine, copy the file into that folder on this one.
 
 **Step 4-b. Check the report (Claude Code)**
 
@@ -309,7 +309,7 @@ I confirm this is a company-approved AI workspace for this data.
 Destinations: ~/i4departure/destinations.txt
 Data: ~/i4departure/testme/testme.har, ~/i4departure/testme/testme.txt
 Time zone: this machine's local time zone, read from /etc/timezone or, if that file is missing, from the offset shown by date +%z.
-Output folder: ~/i4departure/testme
+Output folder: ~/i4departure/testme (create it with mode 700 if it is missing)
 Report file name: report.md. Replace the report of any earlier run in that folder.
 testme.txt is supplied for matching. Its presence in this list is not evidence that it was sent.
 Use only the shell tools the instructions list. Do not use Python or create script files.
