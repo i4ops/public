@@ -9,7 +9,7 @@ i4ops.ai uniquely, provably, affordably protects your sensitive business data in
 
 **This is a runbook of AI skills/prompts. No code runs on your system.**
 
-Follow the steps of this runbook. It generates a report showing communications from a single system (typically sensitive data) to Frontier AI(s). You need this runbook plus two plain-text files supplied with it, `SKILL.md` and `destinations.txt`.
+Follow the steps of this runbook. It generates a report showing communications from a single system (typically sensitive data) to Frontier AI(s). You need this runbook plus two plain-text files in https://github.com/i4ops/public, `SKILL.md` and `destinations.txt`. Step 1 downloads them.
 
 This runbook has two sections: **Setup** (once per machine) and **Run-report** (each time you want a report).
 
@@ -30,6 +30,7 @@ Check the system, install the hunt files, then check the setup and security. Do 
 | A Linux system with a terminal (bash) | Everything runs on this one system | |
 | Claude Code, installed and signed in | Runs the steps | Step 1 |
 | These tools: jq grep awk sed sort uniq cut tr wc head tail paste join comm split xargs find ls stat date hostname sha256sum openssl uuidgen printf cat mkdir cp mv rm chmod zcat tar unzip | The hunt is allowed to use only these tools | Step 1 |
+| `curl` | Step 1 only: downloads the two hunt files. The hunt never uses the network | Step 1 |
 | `journalctl` and read access to the system journal | The default log source in step 3. Without it, supply other logs | Step 1 |
 | Proxy, DLP, CASB, endpoint or DNS exports (best) | A host journal alone rarely records uploads | Step 3 |
 | Chrome or Brave, and a ChatGPT account | The step 4 test only | |
@@ -41,13 +42,13 @@ The runbook never installs software and never uses sudo. If step 1 lists a missi
 | Path | Created in | What it is |
 | ---- | ---------- | ---------- |
 | `~/i4departure2/` | Step 1 | Working folder, mode 700 |
-| `~/i4departure2/SKILL.md` | You copy it in step 1 | The hunt steps and report format. Claude follows it in steps 3 and 4 |
-| `~/i4departure2/destinations.txt` | You copy it in step 1 | The watchlist of AI providers and their hosts |
+| `~/i4departure2/SKILL.md` | Step 1, downloaded | The hunt steps and report format. Claude follows it in steps 3 and 4 |
+| `~/i4departure2/destinations.txt` | Step 1, downloaded | The watchlist of AI providers and their hosts |
 | `~/i4departure2/specs/` | Step 1 | Data folder. Step 3 adds your logs and `manifest.csv` |
 | `~/i4departure2/report/` | Step 1 | Step 3 writes `report.md`, `findings.csv` and `identity-key.csv` here |
 | `~/i4departure2/testme/` | Step 1 | Step 4 test files |
 
-Nothing else is created: no symlink, no change to `~/.claude` and no installed software. `SKILL.md` and `destinations.txt` are plain text. Read them before you copy them in.
+Nothing else is created: no symlink, no change to `~/.claude` and no installed software. `SKILL.md` and `destinations.txt` are plain text. Read them at https://github.com/i4ops/public before you download them.
 
 ### Security rules
 
@@ -57,11 +58,29 @@ Commands run here, but their output, and any file content Claude reads, go to th
 
 ### Step 1. Set up this system (terminal)
 
-Paste this one block into a terminal. It is the only block that does not go into Claude Code. It checks the tools and the journal, creates the folders in the table above, and checks the two hunt files against their SHA-256 hashes. It does not touch your logs. The first time, it reports `SKILL.md` and `destinations.txt` as MISSING: copy both into `~/i4departure2/`, then run the block again.
+Paste this one block into a terminal. It is the only block that does not go into Claude Code. It downloads `SKILL.md` and `destinations.txt` from https://github.com/i4ops/public into `~/i4departure2/`, refusing any file whose SHA-256 differs from the hash in this runbook. Then it checks the tools and the journal, creates the folders in the table above, and checks the two files again. It does not touch your logs. Download the files yourself and read them first if you wish; the block never overwrites a file that already exists.
 
-The block runs in subshells, so a failed check prints a message and does not close your terminal. If a message says MISSING or NO JOURNAL ACCESS, fix that and run the block again.
+The block runs in subshells, so a failed check prints a message and does not close your terminal. If a message says MISSING, NO JOURNAL ACCESS or STOP, fix that and run the block again.
 
 ```
+(
+umask 077
+command -v curl >/dev/null 2>&1 || { echo "MISSING TOOL: curl is needed to download the hunt files. Install it, or copy SKILL.md and destinations.txt into ~/i4departure2 yourself."; exit 1; }
+mkdir -p ~/i4departure2 && cd ~/i4departure2 || exit 1
+base=https://raw.githubusercontent.com/i4ops/public/main
+for pair in SKILL.md:b5fd24bca17fd1f845e13b273c5b610affdbbc15f5ba92098b7ae6e2a57cf3e9 destinations.txt:73b2c72f4237391412b14a6b59535aa97503eb93c7c296b86c076e85cb30394f; do
+  f=${pair%%:*}; want=${pair##*:}
+  if [ -e "$f" ]; then
+    if [ "$(sha256sum "$f" | cut -d' ' -f1)" = "$want" ]; then echo "$f is already up to date"
+    else echo "STOP: $f already exists and differs from this runbook. Rename or remove it, then run this block again."; fi
+    continue
+  fi
+  curl -fsSL --proto '=https' "$base/$f" -o "$f.new" || { rm -f "$f.new"; echo "STOP: could not download $f"; continue; }
+  if [ "$(sha256sum "$f.new" | cut -d' ' -f1)" = "$want" ]; then mv "$f.new" "$f" && echo "Downloaded $f"
+  else rm -f "$f.new"; echo "STOP: $f from GitHub does not match the SHA-256 in this runbook. Nothing was installed."; fi
+done
+)
+
 (
 missing=""
 for t in claude jq grep awk sed sort uniq cut tr wc head tail paste join comm split xargs find ls stat date hostname sha256sum openssl uuidgen printf cat mkdir cp mv rm chmod zcat tar unzip; do
@@ -291,7 +310,7 @@ The HAR may contain session details. Delete `testme.har` when the test is done.
 
 ### Known limits
 
-- Step 1 was tested on one Linux system in a scratch home folder. The hash check was tested when the runbook installed the two files itself; it has not been re-run since they became separate files. A clean install of Claude Code on another system has not been tested.
+- Step 1 was tested on one Linux system in a scratch home folder: both files downloaded from GitHub and matched their hashes, permissions were right, and a second run changed nothing. A hash mismatch, a missing `curl` and a failed download were not tested. A clean install of Claude Code on another system has not been tested.
 - The no-journal-access message in step 1 was tested with a stand-in `journalctl` that fails, not with a real permission denial. The readable-journal and missing-`journalctl` cases were tested for real.
 - No report has been produced with shell tools only under the current rules. The step 2 security check has not been run as written. Detection of a known upload has not been verified; step 4 tests it.
 - `destinations.txt` was last checked on 2026-11-26. The hunt warns when that date is more than 92 days old, so review the watchlist after 2027-02-26.

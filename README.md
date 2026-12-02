@@ -16,10 +16,10 @@ No code runs on your system. The runbook is a set of shell blocks you paste into
 ## Use
 
 1. Read [`runbook3.md`](runbook3.md), or [view the HTML version rendered](https://htmlpreview.github.io/?https://github.com/i4ops/public/blob/main/runbook3.html). GitHub shows `runbook3.html` as source; to open it as a page, download it or use the rendered link.
-2. Setup: copy `SKILL.md` and `destinations.txt` into `~/i4departure2/` as the runbook describes, then follow steps 1 and 2.
+2. Setup: step 1 downloads `SKILL.md` and `destinations.txt` from this repo into `~/i4departure2/` and checks their SHA-256 hashes, then step 2 checks the setup and security in Claude Code.
 3. Run-report: follow step 3 to consolidate your logs and produce `report.md`, `findings.csv` and `identity-key.csv`. Step 4 is an optional test with a harmless file.
 
-`SKILL.md` and `destinations.txt` are checked by SHA-256 in step 1:
+`SKILL.md` and `destinations.txt` are checked by SHA-256 in step 1 (a file that does not match is not installed):
 
 - `SKILL.md`: `b5fd24bca17fd1f845e13b273c5b610affdbbc15f5ba92098b7ae6e2a57cf3e9`
 - `destinations.txt`: `73b2c72f4237391412b14a6b59535aa97503eb93c7c296b86c076e85cb30394f`
