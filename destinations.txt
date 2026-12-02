@@ -1,0 +1,311 @@
+# AI destinations to hunt
+#
+# This file is the single source of truth for AI destinations. The
+# ai-data-departure skill and the i4departure pipeline (specs/i4departure.md,
+# watchlist.py) both read it. Edit here and nowhere else: the paper's appendix
+# regex and any per-tool filters are snapshots, not sources.
+#
+# Format
+#   [Provider] sections. Under each, a surface key with one hostname pattern
+#   per line. "#" starts a comment. Blank lines and "notes:" lines are ignored
+#   by parsers.
+#
+# Surface keys
+#   web:           consumer app (prompts, uploads in the browser)
+#   uploads:       file upload hosts (high signal for attachments)
+#   api:           model / agent API endpoints
+#   login:         authentication hosts (account use, not data transfer)
+#   content:       hosts that carry content (artifacts, extension bridges)
+#   console:       management consoles
+#   presence only: static assets, docs, installers (presence signal only)
+#
+# Wildcards
+#   A "*" as a whole label matches any subdomain depth (one or more labels);
+#   "*.example.com" does NOT include "example.com" itself, so list both.
+#   A "*" inside a label matches any run of characters in that label:
+#     "a.*.example.com"   wildcard label in the middle of the name
+#     "a*.example.com"    prefix match inside a label
+#     "*-x.example.com"   suffix match inside a label
+#   Matching is always on domain boundaries: "openai.com.attacker.net" must
+#   never match.
+#
+# Scope
+#   This list is intentionally narrower than the paper's appendix regex: apex
+#   and support/developer hosts (help.openai.com, developer.openai.com, ...)
+#   are left out on purpose, as are shared telemetry, payment, CDN and general
+#   cloud domains.
+#
+# "unconfirmed" = not confirmed on the vendor's own documentation.
+# Last checked: 2026-11-26. Entries added 2026-11-27 are marked. Re-check quarterly.
+
+
+[OpenAI / ChatGPT]
+web:
+  chatgpt.com
+  *.chatgpt.com                        # includes ws.chatgpt.com
+  chat.openai.com
+  desktop.chat.openai.com
+  ios.chat.openai.com
+  android.chat.openai.com
+uploads:
+  files.oaiusercontent.com             # count as upload only if significant data goes out
+  *.oaiusercontent.com
+api:
+  api.openai.com
+console:
+  platform.openai.com                  # API console and playground
+login:
+  auth.openai.com
+  *.auth.openai.com
+  auth0.openai.com
+presence only:
+  *.oaistatic.com
+notes:
+  Other channels: wss://ws.chatgpt.com; Codex over wss://chatgpt.com/; voice on UDP 3478
+  (ranges in https://openai.com/chatgpt-voice.json).
+  Logged-out use: paths under chatgpt.com/backend-anon/
+  Account type: where the ChatGPT-Allowed-Workspace-Id header is added to chatgpt.com
+  requests, other workspaces are refused (403). Elsewhere, treat use as possibly personal.
+
+
+[Anthropic / Claude]
+web:
+  claude.ai
+  claude.com
+  platform.claude.com                  # console and login
+content:
+  *.claudeusercontent.com              # artifacts and browser extension bridge
+  *.claudemcpcontent.com               # app widgets
+api:
+  api.anthropic.com                    # also used by Claude Code
+  mcp-proxy.anthropic.com              # connectors
+login:
+  sso.claude.com
+presence only:
+  assets-proxy.anthropic.com
+  downloads.claude.ai                  # installer and updates
+
+
+[Google / Gemini]
+web:
+  gemini.google.com
+  aistudio.google.com
+  notebooklm.google.com                # unconfirmed
+api:
+  generativelanguage.googleapis.com
+notes:
+  Do not match general Google hosts (www.google.com, *.gstatic.com): many services share them.
+
+
+[Google Cloud / Model Garden, Vertex AI]
+api:
+  aiplatform.googleapis.com
+  *-aiplatform.googleapis.com          # regional
+  *.prediction.vertexai.goog           # dedicated endpoints
+notes:
+  The Model Garden console is a path on console.cloud.google.com, a shared console.
+  The API hosts also serve other Vertex AI work, so a hit does not show which model was used.
+
+
+[Perplexity]
+web:
+  perplexity.ai
+  *.perplexity.ai
+api:
+  api.perplexity.ai
+notes:
+  No official network list found for the desktop app or Comet browser.
+
+
+[Meta / Meta AI, Llama API]
+web:
+  meta.ai
+  www.meta.ai
+api:
+  api.meta.ai
+  api.llama.com
+notes:
+  From the paper's October 2026 table (Llama API per API7 provider docs).
+
+
+[Alibaba / Qwen, DashScope, Bailian (Model Studio)]
+web:
+  qianwen.com                          # unconfirmed
+  www.qianwen.com                      # unconfirmed
+  chat.qwen.ai                         # unconfirmed
+  tongyi.aliyun.com                    # unconfirmed
+api (DashScope):
+  dashscope.aliyuncs.com
+  dashscope-intl.aliyuncs.com
+  dashscope-us.aliyuncs.com
+  *.dashscope.aliyuncs.com             # includes cn-hongkong.dashscope.aliyuncs.com
+api (Bailian / Model Studio):
+  *.maas.aliyuncs.com
+console:
+  bailian.console.aliyun.com
+  modelstudio.console.aliyun.com       # unconfirmed
+  modelstudio.console.alibabacloud.com # unconfirmed
+notes:
+  Do not match *.aliyuncs.com as a whole: it covers general Alibaba Cloud services.
+
+
+[Baidu / ERNIE, Qianfan]
+web:
+  wenxin.baidu.com                     # unconfirmed
+  yiyan.baidu.com                      # unconfirmed, older address
+  ernie.baidu.com                      # unconfirmed
+  chat.baidu.com                       # unconfirmed
+api:
+  qianfan.baidubce.com                 # unconfirmed
+  aip.baidubce.com                     # unconfirmed, older API, also serves other Baidu AI services
+
+
+[Tencent / Yuanbao, Hunyuan, TokenHub]
+web:
+  yuanbao.tencent.com                  # unconfirmed
+api:
+  api.hunyuan.cloud.tencent.com
+  hunyuan*.tencentcloudapi.com         # unconfirmed
+  tokenhub-intl.tencentcloudmaas.com
+  tokenhub.tencentcloudmaas.com        # unconfirmed
+  tokenhub.tencentmaas.com             # unconfirmed
+  tokenhub-intl.tencentmaas.com        # unconfirmed
+console:
+  hunyuan.cloud.tencent.com
+
+
+[Volcengine / Doubao, Ark, BytePlus]
+web:
+  doubao.com                           # unconfirmed
+  www.doubao.com                       # unconfirmed
+api:
+  ark.*.volces.com                     # unconfirmed, e.g. ark.cn-beijing.volces.com
+  ark.*.bytepluses.com                 # unconfirmed, e.g. ark.ap-southeast.bytepluses.com
+console:
+  console.volcengine.com               # unconfirmed, shared console: presence only
+
+
+[Huawei Cloud / ModelArts MaaS]
+api:
+  api.modelarts-maas.com               # unconfirmed, seen as a sample value in Huawei docs
+  *.modelarts-maas.com                 # unconfirmed, e.g. api-ap-southeast-1.modelarts-maas.com
+notes:
+  No chat website or Pangu API hostname identified.
+
+
+[AWS / Bedrock, SageMaker]
+api (Bedrock inference):
+  bedrock-runtime.*.amazonaws.com
+  bedrock-runtime-fips.*.amazonaws.com
+  bedrock-mantle.*.api.aws             # OpenAI and Anthropic compatible
+  bedrock-agent-runtime.*.amazonaws.com
+  bedrock-agent-runtime-fips.*.amazonaws.com
+  bedrock-data-automation-runtime.*.amazonaws.com
+  bedrock-data-automation-runtime-fips.*.amazonaws.com
+  bedrock-data-automation-runtime.*.api.aws
+api (SageMaker inference):
+  runtime.sagemaker.*.amazonaws.com
+  runtime.sagemaker.*.api.aws
+  runtime-fips.sagemaker.*.amazonaws.com
+  runtime-fips.sagemaker.*.api.aws
+api (management: setup, agents and knowledge bases):
+  bedrock.*.amazonaws.com
+  bedrock-fips.*.amazonaws.com
+  bedrock-agent.*.amazonaws.com
+  bedrock-agent-fips.*.amazonaws.com
+notes:
+  Do not match *.amazonaws.com as a whole. SageMaker also hosts your own models.
+  Private (VPC) endpoints may use other names.
+
+
+[Microsoft / Copilot, Azure OpenAI, Foundry, GitHub Copilot]
+web (Copilot):
+  copilot.microsoft.com
+  *.copilot.microsoft.com
+  copilot.cloud.microsoft
+  m365.cloud.microsoft
+  sydney.bing.com                      # Copilot WebSocket
+  edgeservices.bing.com                # unconfirmed, Edge sidebar: presence only
+api (Azure OpenAI / Foundry):
+  *.openai.azure.com
+  *.services.ai.azure.com
+  *.cognitiveservices.azure.com        # unconfirmed, also serves other Azure AI services
+  *.models.ai.azure.com                # unconfirmed
+  *.inference.ai.azure.com             # unconfirmed
+api (GitHub Copilot):
+  *.githubcopilot.com
+  copilot-proxy.githubusercontent.com
+  origin-tracker.githubusercontent.com
+  production-copilot-host*.webpubsub.azure.com
+notes:
+  Do not match *.cloud.microsoft, *.office.com or *.bing.com as a whole: other services share them.
+  Microsoft publishes no fixed Copilot host list.
+  Corporate Copilot and Azure use may be approved; check account, tenant and resource name.
+
+
+[xAI / Grok]
+web:
+  grok.com                             # unconfirmed, added 2026-11-27
+  www.grok.com                         # unconfirmed, added 2026-11-27
+api:
+  api.x.ai                             # unconfirmed, added 2026-11-27
+console:
+  console.x.ai                         # unconfirmed, added 2026-11-27
+notes:
+  Not in the paper's October 2026 table.
+
+
+[DeepSeek]
+web:
+  deepseek.com                         # unconfirmed, added 2026-11-27
+  chat.deepseek.com                    # unconfirmed, added 2026-11-27
+api:
+  api.deepseek.com                     # unconfirmed, added 2026-11-27
+notes:
+  Not in the paper's October 2026 table.
+
+
+[Mistral]
+web:
+  mistral.ai                           # unconfirmed, added 2026-11-27
+api:
+  api.mistral.ai                       # unconfirmed, added 2026-11-27
+notes:
+  Not in the paper's October 2026 table.
+
+
+[SiliconFlow]
+web:
+  siliconflow.cn
+  www.siliconflow.cn
+  siliconflow.com                      # unconfirmed
+  www.siliconflow.com                  # unconfirmed
+api:
+  api.siliconflow.com
+  api.siliconflow.cn
+console:
+  cloud.siliconflow.com
+  cloud.siliconflow.cn
+notes:
+  Relays requests to models from several developers.
+
+
+[CometAPI]
+web:
+  cometapi.com                         # unconfirmed
+  www.cometapi.com                     # includes the console
+api:
+  api.cometapi.com
+presence only:
+  apidoc.cometapi.com                  # documentation
+notes:
+  Aggregator: relays requests to other vendors, so their own hosts may never appear in your logs.
+
+
+[OpenRouter]
+web:
+  openrouter.ai                        # added 2026-11-27
+  *.openrouter.ai
+notes:
+  Aggregator: relays requests to other vendors, so their own hosts may never appear
+  in your logs. The API is served from the same domain (/api/v1).
