@@ -8,15 +8,15 @@ No code runs on your system. The runbook is a set of shell blocks you paste into
 
 | File | What it is |
 | ---- | ---------- |
-| [`runbook.md`](runbook.md) | The runbook (Markdown). Two sections: Setup and Run-report |
-| [`runbook.html`](https://i4ops.github.io/public/runbook.html) | The same runbook as one HTML page, with Copy buttons on the code blocks |
+| [`runbook-linux.md`](runbook-linux.md) | The runbook (Markdown). Two sections: Setup and Run-report |
+| [`runbook-linux.html`](https://i4ops.github.io/public/runbook-linux.html) | The same runbook as one HTML page, with Copy buttons on the code blocks |
 | `SKILL.md` | The hunt steps and report format that Claude follows |
 | `destinations.txt` | The watchlist of AI providers and their hosts. Last checked 2026-11-26 |
 | `fixtures/` | Nine synthetic HAR files and `expected.csv` for the Step 4-a detector self-test. Fabricated test data, not real captures |
 
 ## Use
 
-1. Read [`runbook.md`](runbook.md), or [open the HTML version as a page](https://i4ops.github.io/public/runbook.html).
+1. Read [`runbook-linux.md`](runbook-linux.md), or [open the HTML version as a page](https://i4ops.github.io/public/runbook-linux.html).
 2. Setup: Step 1 downloads `SKILL.md`, `destinations.txt` and the test fixtures from this repo into `~/i4departure/` and checks their SHA-256 hashes, then Step 2 checks the setup and security in Claude Code.
 3. Run-report: follow Step 3 to consolidate your logs and produce `report.md`, `findings.csv` and `identity-key.csv`. Step 4 tests the detector: 4-a is a self-test with synthetic HAR files (no browser or network), 4-b and 4-c are an optional live test with a real ChatGPT upload, and 4-d checks what the host's own logs can see.
 
