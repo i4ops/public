@@ -53,6 +53,34 @@ These are defaults. Use the requester's values where given.
 | Event type | "Attachment": a file was sent. "Prompt": data was sent with no attachment seen. "Activity only": the destination was seen but nothing shows an attachment or prompt was sent. If the logs cannot show whether a file was attached, say "attachment not visible" |
 | Data size | Attachment: the file size. Prompt: outbound bytes. Mark sizes derived from byte counts as estimated. If single requests cannot be separated, report the session total and say so. With no byte count, write "not visible"; never estimate from record counts |
 
+## HAR files and test runs
+
+A HAR is a browser network log (JSON). Read it with `jq`.
+
+**Before reading a HAR**
+- If it is not valid JSON, or has no `.log.entries`, stop and say so. Do not guess.
+- Count request and response headers named `cookie`, `set-cookie` or `authorization` that have a non-empty value. Print only the count. If it is more than 0, stop, refuse to read the HAR and say a credential is present. Never print the value. The requester must export again without cookies and sign-in headers.
+
+**What to read**
+- Time: `.startedDateTime`. Destination: the host in `.request.url`, matched on domain boundaries against the watchlist.
+- A file name and size: a request body naming a file (for example `file_name` and `file_size` in JSON, or `filename=` in a multipart part), and `.request.bodySize` or a `content-length` header for the bytes sent. A size taken from a body field is "declared"; one taken from a byte count is "estimated".
+- An upload: a `PUT` or `POST` with a body to a host listed under the `uploads` surface, or a request that names a file and size. Apply the significant-data rule below.
+- A prompt: a request to a `web` or `api` host with a body and no file. Report its `bodySize` as the data size, marked estimated.
+- Account type: a `ChatGPT-Allowed-Workspace-Id` header is a signal only. Without an approved workspace ID in the request, the account type stays "unknown".
+
+**Significant-data rule.** Where the watchlist says a host counts as an upload only if significant data goes out, a body of 1 MB or less is not an Attachment row. Report it as a Prompt or Activity row and say it is below the 1 MB rule.
+
+**Test runs.** A HAR whose `.log.creator.name` is "i4ops synthetic fixture" is test data, not a real event. For files in `fixtures/` listed in `fixtures/expected.csv`:
+- Write only the event table and the outcome for each fixture to the output folder as `selftest.md`. Mark every row "synthetic fixture". Do not write `findings.csv` or the call to action.
+- Compare each result with `expected.csv`: the number of Attachment and Prompt rows, the file name and the bytes. A fixture that expects "stop" passes only if the run stops for that reason.
+- Check each fixture's SHA-256 against the runbook's list first. If a fixture or `expected.csv` is missing or differs, the outcome is INCONCLUSIVE.
+
+**Outcomes for any test.**
+- PASS: the evidence is present and the expected rows are found.
+- FAIL: the evidence is present and an expected row is missing or wrong.
+- INCONCLUSIVE: the evidence is missing, invalid or refused. Say what is needed. A missing file is never a FAIL.
+Do not change the data, the expected results or the report to reach a PASS.
+
 ## Steps
 
 0. **Visibility.** For each data source, state what it can show: presence, volume, URL path, content, user identity. List blind spots, such as off-network or unmanaged devices, cellular and hotspots, VPN split tunnels, undecrypted traffic, and apps that bypass inspection.

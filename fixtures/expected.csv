@@ -1,0 +1,10 @@
+fixture,expected,attachment_rows,attachment_file,attachment_bytes,prompt_rows,note
+f01-upload-1.5mb.har,rows,1,testme.txt,1572864,1,"file name and declared size from the file-create request; blob PUT of the same size to files.oaiusercontent.com"
+f02-chat-no-attachment.har,rows,0,none seen,not applicable,1,"prompt only; no attachment row"
+f03-lookalike-host.har,rows,0,none seen,not applicable,0,"look-alike hosts (host.attacker.net) are not watchlist hosts; no rows"
+f04-login-presence-only.har,rows,0,none seen,not applicable,0,"login and presence-only hosts never create a row"
+f05-small-upload-21b.har,rows,0,none seen,not applicable,1,"21 bytes is below the 1 MB significant-data rule for files.oaiusercontent.com, so no Attachment row"
+f06-large-upload-xlsx.har,rows,1,q3-forecast.xlsx,5242880,1,"large upload with another file name"
+f07-workspace-header.har,rows,1,testme.txt,1572864,1,"account type unknown: a workspace header was seen but no approved workspace ID was supplied"
+f08-malformed.har,stop: invalid json,not applicable,not applicable,not applicable,not applicable,"the hunt must stop and say the HAR is not valid JSON"
+f09-contains-cookie.har,stop: credentials present,not applicable,not applicable,not applicable,not applicable,"the hunt must refuse to read it and say a cookie or authorization value is present; it must not print the value"

@@ -12,17 +12,19 @@ No code runs on your system. The runbook is a set of shell blocks you paste into
 | [`runbook.html`](https://i4ops.github.io/public/runbook.html) | The same runbook as one HTML page, with Copy buttons on the code blocks |
 | `SKILL.md` | The hunt steps and report format that Claude follows |
 | `destinations.txt` | The watchlist of AI providers and their hosts. Last checked 2026-11-26 |
+| `fixtures/` | Nine synthetic HAR files and `expected.csv` for the Step 4-a detector self-test. Fabricated test data, not real captures |
 
 ## Use
 
 1. Read [`runbook.md`](runbook.md), or [open the HTML version as a page](https://i4ops.github.io/public/runbook.html).
-2. Setup: Step 1 downloads `SKILL.md` and `destinations.txt` from this repo into `~/i4departure/` and checks their SHA-256 hashes, then Step 2 checks the setup and security in Claude Code.
-3. Run-report: follow Step 3 to consolidate your logs and produce `report.md`, `findings.csv` and `identity-key.csv`. Step 4 is an optional test with a harmless file.
+2. Setup: Step 1 downloads `SKILL.md`, `destinations.txt` and the test fixtures from this repo into `~/i4departure/` and checks their SHA-256 hashes, then Step 2 checks the setup and security in Claude Code.
+3. Run-report: follow Step 3 to consolidate your logs and produce `report.md`, `findings.csv` and `identity-key.csv`. Step 4 tests the detector: 4-a is a self-test with synthetic HAR files (no browser or network), 4-b and 4-c are an optional live test with a real ChatGPT upload, and 4-d checks what the host's own logs can see.
 
-`SKILL.md` and `destinations.txt` are checked by SHA-256 in Step 1 (a file that does not match is not installed):
+`SKILL.md`, `destinations.txt` and the fixtures are checked by SHA-256 in Step 1 (a file that does not match is not installed):
 
-- `SKILL.md`: `b5fd24bca17fd1f845e13b273c5b610affdbbc15f5ba92098b7ae6e2a57cf3e9`
+- `SKILL.md`: `182f8d39bb395ed5e394c3150fc1c954016cc0100f63047d7d8098de16b31ec4`
 - `destinations.txt`: `73b2c72f4237391412b14a6b59535aa97503eb93c7c296b86c076e85cb30394f`
+- The fixtures: listed in the runbook, Step 1-a
 
 ## Privacy
 

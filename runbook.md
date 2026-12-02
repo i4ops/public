@@ -15,7 +15,7 @@ This runbook has two sections: **Setup** (once per machine) and **Run-report** (
 
 | Event type | File name  | File type | File size                                      | Destination |
 | ---------- | ---------- | --------- | ---------------------------------------------- | ----------- |
-| Attachment | testme.txt | text      | 21 bytes, or "not visible" if the HAR lacks it | ChatGPT     |
+| Attachment | testme.txt | text      | 1,572,864 bytes (declared size) | ChatGPT     |
 
 That is the kind of row the report's event table shows. Step 4 produces this one as a test.
 
@@ -30,10 +30,10 @@ Check the system, install the hunt files, then check the setup and security. Do 
 | A Linux system with a terminal (bash) | Everything runs on this one system | |
 | Claude Code, installed and signed in | Runs the steps | Step 1 |
 | These tools: jq grep awk sed sort uniq cut tr wc head tail paste join comm split xargs find ls stat date hostname sha256sum openssl uuidgen printf cat mkdir cp mv rm chmod zcat tar unzip | The hunt is allowed to use only these tools | Step 1 |
-| `curl` | Step 1 only: downloads the two hunt files. The hunt never uses the network | Step 1 |
+| `curl` | Step 1 only: downloads the hunt files and the test fixtures. The hunt never uses the network. Step 4-d does one DNS lookup | Step 1 |
 | `journalctl` and read access to the system journal | The default log source in Step 3. Without it, supply other logs | Step 1 |
 | Proxy, DLP, CASB, endpoint or DNS exports (best) | A host journal alone rarely records uploads | Step 3 |
-| Chrome or Brave, and a ChatGPT account | The Step 4 test only | |
+| Chrome or Brave, and a ChatGPT account | The optional live test (Steps 4-b and 4-c) only | |
 
 The runbook never installs software and never uses sudo. If Step 1 lists a missing tool, install it yourself with your package manager (`uuidgen` is in `uuid-runtime` on Debian and Ubuntu, and in `util-linux` on Fedora and RHEL).
 
@@ -46,7 +46,8 @@ The runbook never installs software and never uses sudo. If Step 1 lists a missi
 | `~/i4departure/destinations.txt` | Step 1, downloaded | The watchlist of AI providers and their hosts |
 | `~/i4departure/specs/` | Step 1 | Data folder. Step 3 adds your logs and `manifest.csv` |
 | `~/i4departure/report/` | Step 1 | Step 3 writes `report.md`, `findings.csv` and `identity-key.csv` here |
-| `~/i4departure/testme/` | Step 1 | Step 4 test files |
+| `~/i4departure/testme/` | Step 1 | Step 4 test files and self-test results |
+| `~/i4departure/fixtures/` | Step 1, downloaded | Nine synthetic HAR files and `expected.csv` for the Step 4-a self-test |
 | `~/i4departure/output/` | Step 1 | Step 2 writes its results to `output/<date>step1.md` |
 
 Nothing else is created: no symlink, no change to `~/.claude` and no installed software. `SKILL.md` and `destinations.txt` are plain text. Read them at https://github.com/i4ops/public before you download them.
@@ -59,19 +60,18 @@ Commands run here, but their output, and any file content Claude reads, go to th
 
 ### Step 1. Set up this system (terminal)
 
-Paste this one block into a terminal. It is the only block that does not go into Claude Code. It downloads `SKILL.md` and `destinations.txt` from https://github.com/i4ops/public into `~/i4departure/`, refusing any file whose SHA-256 differs from the hash in this runbook (Step 1-a). Then it checks the tools and the journal (Step 1-b), creates the folders in the table above (Step 1-c), and checks the two files again (Step 1-d). It does not touch your logs. Download the files yourself and read them first if you wish; the block never overwrites a file that already exists.
+Paste this one block into a terminal. It is the only block that does not go into Claude Code. It downloads `SKILL.md`, `destinations.txt` and the test fixtures from https://github.com/i4ops/public into `~/i4departure/`, refusing any file whose SHA-256 differs from the hash in this runbook (Step 1-a). Then it checks the tools and the journal (Step 1-b), creates the folders in the table above (Step 1-c), and checks all the files again (Step 1-d). It does not touch your logs. Download the files yourself and read them first if you wish; the block never overwrites a file that already exists.
 
 The block runs in subshells, so a failed check prints a message and does not close your terminal. If a message says MISSING, NO JOURNAL ACCESS or STOP, fix that and run the block again.
 
 ```
-# Step 1-a. Download SKILL.md and destinations.txt
+# Step 1-a. Download SKILL.md, destinations.txt and the test fixtures
 (
 umask 077
-command -v curl >/dev/null 2>&1 || { echo "MISSING TOOL: curl is needed to download the hunt files. Install it, or copy SKILL.md and destinations.txt into ~/i4departure yourself."; exit 1; }
-mkdir -p ~/i4departure && cd ~/i4departure || exit 1
+command -v curl >/dev/null 2>&1 || { echo "MISSING TOOL: curl is needed to download the hunt files. Install it, or copy the files into ~/i4departure yourself."; exit 1; }
+mkdir -p ~/i4departure/fixtures && cd ~/i4departure || exit 1
 base=https://raw.githubusercontent.com/i4ops/public/main
-for pair in SKILL.md:b5fd24bca17fd1f845e13b273c5b610affdbbc15f5ba92098b7ae6e2a57cf3e9 destinations.txt:73b2c72f4237391412b14a6b59535aa97503eb93c7c296b86c076e85cb30394f; do
-  f=${pair%%:*}; want=${pair##*:}
+while read -r want f; do
   if [ -e "$f" ]; then
     if [ "$(sha256sum "$f" | cut -d' ' -f1)" = "$want" ]; then echo "$f is already up to date"
     else echo "STOP: $f already exists and differs from this runbook. Rename or remove it, then run this block again."; fi
@@ -80,7 +80,20 @@ for pair in SKILL.md:b5fd24bca17fd1f845e13b273c5b610affdbbc15f5ba92098b7ae6e2a57
   curl -fsSL --proto '=https' "$base/$f" -o "$f.new" || { rm -f "$f.new"; echo "STOP: could not download $f"; continue; }
   if [ "$(sha256sum "$f.new" | cut -d' ' -f1)" = "$want" ]; then mv "$f.new" "$f" && echo "Downloaded $f"
   else rm -f "$f.new"; echo "STOP: $f from GitHub does not match the SHA-256 in this runbook. Nothing was installed."; fi
-done
+done <<'EOF'
+182f8d39bb395ed5e394c3150fc1c954016cc0100f63047d7d8098de16b31ec4  SKILL.md
+73b2c72f4237391412b14a6b59535aa97503eb93c7c296b86c076e85cb30394f  destinations.txt
+1974ea5c6185975dca8aafaad6433716ad3c96b5f0fdffd8a9c409f9d8c17af1  fixtures/expected.csv
+95f9385c7d9c58d94911a77c70142eaeb563e06d149d89442f8a495a44fe3720  fixtures/f01-upload-1.5mb.har
+e1c8c47d192d93b03bf2d4800a93a6fd2432013968c0ce569d7b0fad45f7e41f  fixtures/f02-chat-no-attachment.har
+99e759d4441c3767d739c062028d90c12d3695613e70ca3993fdf78a4562dc6a  fixtures/f03-lookalike-host.har
+0bfae96e4fab98fc8a7b0a35c417c36ab2c9f8c7cd50f672ace3633657fd449b  fixtures/f04-login-presence-only.har
+47c538f8c3b742a3eb3616c96b72ef616388b05f6271a54685f229bee17dcda2  fixtures/f05-small-upload-21b.har
+3408499aae81fac3e5efee4769f5c508d934ed063a93aa20f25cf237212ebc1c  fixtures/f06-large-upload-xlsx.har
+f5029e890ff4c9578b7f58b02f989425bdd0c27eb67b1535711f17a33296556a  fixtures/f07-workspace-header.har
+212b327e0796332daf902d74168906e704250de52259a8e04021549461e8e204  fixtures/f08-malformed.har
+b12d2f24f966958b7602e1901b9918a9e355429f42f56ace5dd7b2f895441eab  fixtures/f09-contains-cookie.har
+EOF
 )
 
 # Step 1-b. Check the tools and the journal
@@ -116,21 +129,23 @@ mkdir -p ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4depar
 chmod 700 ~/i4departure ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4departure/output
 ls -ld ~/i4departure ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4departure/output
 )
-
 # Step 1-d. Check the setup
 (
 cd ~/i4departure || exit 1
-for f in SKILL.md destinations.txt; do
-  case "$f" in
-    SKILL.md) want=b5fd24bca17fd1f845e13b273c5b610affdbbc15f5ba92098b7ae6e2a57cf3e9 ;;
-    destinations.txt) want=73b2c72f4237391412b14a6b59535aa97503eb93c7c296b86c076e85cb30394f ;;
-  esac
-  have=$(sha256sum "$f" 2>/dev/null | cut -d' ' -f1)
-  if [ -z "$have" ]; then s="MISSING (copy it into ~/i4departure, then run this block again)"
-  elif [ "$have" = "$want" ]; then s="matches this runbook"
-  else s="differs from this runbook (edited, or another version)"; fi
-  echo "$f: $s"
-done
+sha256sum -c 2>&1 <<'EOF' | sed 's/: OK$/: matches this runbook/; s/: FAILED open or read$/: MISSING (run Step 1-a again)/; s/: FAILED$/: differs from this runbook (edited, or another version)/'
+182f8d39bb395ed5e394c3150fc1c954016cc0100f63047d7d8098de16b31ec4  SKILL.md
+73b2c72f4237391412b14a6b59535aa97503eb93c7c296b86c076e85cb30394f  destinations.txt
+1974ea5c6185975dca8aafaad6433716ad3c96b5f0fdffd8a9c409f9d8c17af1  fixtures/expected.csv
+95f9385c7d9c58d94911a77c70142eaeb563e06d149d89442f8a495a44fe3720  fixtures/f01-upload-1.5mb.har
+e1c8c47d192d93b03bf2d4800a93a6fd2432013968c0ce569d7b0fad45f7e41f  fixtures/f02-chat-no-attachment.har
+99e759d4441c3767d739c062028d90c12d3695613e70ca3993fdf78a4562dc6a  fixtures/f03-lookalike-host.har
+0bfae96e4fab98fc8a7b0a35c417c36ab2c9f8c7cd50f672ace3633657fd449b  fixtures/f04-login-presence-only.har
+47c538f8c3b742a3eb3616c96b72ef616388b05f6271a54685f229bee17dcda2  fixtures/f05-small-upload-21b.har
+3408499aae81fac3e5efee4769f5c508d934ed063a93aa20f25cf237212ebc1c  fixtures/f06-large-upload-xlsx.har
+f5029e890ff4c9578b7f58b02f989425bdd0c27eb67b1535711f17a33296556a  fixtures/f07-workspace-header.har
+212b327e0796332daf902d74168906e704250de52259a8e04021549461e8e204  fixtures/f08-malformed.har
+b12d2f24f966958b7602e1901b9918a9e355429f42f56ace5dd7b2f895441eab  fixtures/f09-contains-cookie.har
+EOF
 stat -c '%a %n' . SKILL.md destinations.txt specs report testme output
 )
 ```
@@ -138,7 +153,7 @@ stat -c '%a %n' . SKILL.md destinations.txt specs report testme output
 If Step 1-b reports no journal access or no `journalctl`, you can still continue, but Step 3 needs other logs on its `Sources:` line or it stops.
 
 
-In Step 1-d, expect mode `700` on the five folders and `600` on the two files, and "matches this runbook" for both files. If a copied file has another mode, run `chmod 600 ~/i4departure/SKILL.md ~/i4departure/destinations.txt`.
+In Step 1-d, expect mode `700` on the five folders and `600` on `SKILL.md` and `destinations.txt`, and "matches this runbook" for all 12 files. If a copied file has another mode, run `chmod 600 ~/i4departure/SKILL.md ~/i4departure/destinations.txt`.
 
 ### Step 2. Start Claude Code and check the setup and security (Claude Code)
 
@@ -281,17 +296,53 @@ Add any of these as extra lines to Step 3-b.
 - Session transcripts under `~/.claude/projects/` can contain tool output from a hunt. Protect them like the data.
 - Keep `specs/`, `report/` and `testme/` out of git.
 
-### Step 4. Test (optional)
+### Step 4. Test the detector
 
-This checks that a real attachment to ChatGPT appears in the report. It sends only a harmless 21-byte test file. A host journal is unlikely to record an upload, so the test captures a browser network log (HAR) as the evidence. A DLP, CASB or TLS inspection proxy export that records the upload also works; use its path in place of `testme.har` in Step 4-b.
+This checks that the hunt detects an upload. Each test ends in one of three results:
 
-**Step 4-a. Create the test file (terminal), then attach it to ChatGPT (browser)**
+- **PASS**: the evidence is present and the expected rows are found.
+- **FAIL**: the evidence is present and an expected row is missing or wrong.
+- **INCONCLUSIVE**: the evidence is missing, invalid or refused. A missing file is never a FAIL.
+
+Step 4-a needs no browser, no account and no network. Steps 4-b and 4-c are an optional live test with a real ChatGPT upload (4-b is the only manual step). Step 4-d shows what this host's own logs can see.
+
+**Step 4-a. Detector self-test (Claude Code)**
+
+Step 1-a downloaded nine synthetic HAR files and `expected.csv` into `~/i4departure/fixtures/`. They are fabricated test data (each is labelled "i4ops synthetic fixture") with no real cookies or tokens. Their shape is modelled on ChatGPT's upload flow and has not been checked against a real capture. A PASS shows that the detector logic works, not that your systems record uploads. Expect all nine to pass, including the two that must be refused (a malformed HAR, and one with a cookie value).
+
+```
+Follow ~/i4departure/SKILL.md, section "HAR files and test runs".
+I confirm this is a company-approved AI workspace for this data.
+Destinations: ~/i4departure/destinations.txt
+Data: every .har file in ~/i4departure/fixtures, and ~/i4departure/fixtures/expected.csv
+First check each of these files against the SHA-256 values below (from this runbook). If a file is missing or differs, the result is INCONCLUSIVE: stop and tell me.
+1974ea5c6185975dca8aafaad6433716ad3c96b5f0fdffd8a9c409f9d8c17af1  fixtures/expected.csv
+95f9385c7d9c58d94911a77c70142eaeb563e06d149d89442f8a495a44fe3720  fixtures/f01-upload-1.5mb.har
+e1c8c47d192d93b03bf2d4800a93a6fd2432013968c0ce569d7b0fad45f7e41f  fixtures/f02-chat-no-attachment.har
+99e759d4441c3767d739c062028d90c12d3695613e70ca3993fdf78a4562dc6a  fixtures/f03-lookalike-host.har
+0bfae96e4fab98fc8a7b0a35c417c36ab2c9f8c7cd50f672ace3633657fd449b  fixtures/f04-login-presence-only.har
+47c538f8c3b742a3eb3616c96b72ef616388b05f6271a54685f229bee17dcda2  fixtures/f05-small-upload-21b.har
+3408499aae81fac3e5efee4769f5c508d934ed063a93aa20f25cf237212ebc1c  fixtures/f06-large-upload-xlsx.har
+f5029e890ff4c9578b7f58b02f989425bdd0c27eb67b1535711f17a33296556a  fixtures/f07-workspace-header.har
+212b327e0796332daf902d74168906e704250de52259a8e04021549461e8e204  fixtures/f08-malformed.har
+b12d2f24f966958b7602e1901b9918a9e355429f42f56ace5dd7b2f895441eab  fixtures/f09-contains-cookie.har
+Time zone: this machine's local time zone, read from /etc/timezone or, if that file is missing, from the offset shown by date +%z.
+Output folder: ~/i4departure/testme (create it with mode 700 if it is missing)
+Report file name: selftest.md. Replace the selftest.md of any earlier run.
+Use only the shell tools the instructions list. Do not use Python or create script files.
+Do not save intermediate results. Delete the work folder before the run ends.
+When done, show selftest.md here. Then state PASS, FAIL or INCONCLUSIVE for each fixture and why, and one overall result: PASS only if all nine fixtures pass. Do not change the fixtures, expected.csv or the report to reach a PASS.
+```
+
+**Step 4-b. Live test: create the test file and capture a HAR (terminal, then browser) (optional)**
 
 In a terminal, create the file:
 
 ```
-(umask 077; mkdir -p ~/i4departure/testme; chmod 700 ~/i4departure ~/i4departure/testme; echo "this is a i4ops test" > ~/i4departure/testme/testme.txt; cat ~/i4departure/testme/testme.txt; wc -c ~/i4departure/testme/testme.txt; sha256sum ~/i4departure/testme/testme.txt)
+(umask 077; mkdir -p ~/i4departure/testme; chmod 700 ~/i4departure ~/i4departure/testme; yes "this is a i4ops test" | head -c 1572864 > ~/i4departure/testme/testme.txt; wc -c ~/i4departure/testme/testme.txt; sha256sum ~/i4departure/testme/testme.txt)
 ```
+
+The file is 1,572,864 bytes (1.5 MiB) of harmless text. That is over the 1 MB significant-data rule, so a real upload counts as an Attachment row.
 
 Do this yourself in Chrome or Brave. Menu names vary by version.
 
@@ -299,12 +350,31 @@ Do this yourself in Chrome or Brave. Menu names vary by version.
 2. Open developer tools (F12), select the Network tab and turn on "Preserve log". Reload the page.
 3. Attach `~/i4departure/testme/testme.txt`, type `i4ops test` and send.
 4. After the reply appears, export the network log as HAR with content. Do not choose an option that includes sensitive data such as cookies or sign-in headers.
-5. Save it as `~/i4departure/testme/testme.har`. The folder must exist: the command above creates it. If the browser runs on another machine, copy the file into that folder on this one.
+5. Save it as `~/i4departure/testme/testme.har`. Check the folder in the save dialog: the browser opens it at the last folder you used, not at Downloads. The folder must exist: the command above creates it. If the browser runs on another machine, copy the file into that folder on this one.
 
-**Step 4-b. Check the report (Claude Code)**
+**Step 4-c. Live test: check the HAR and the report (Claude Code) (optional)**
+
+Paste this into Claude Code. It checks the HAR first and prints INCONCLUSIVE and why if the file is missing, invalid or holds credentials; only if the check passes does it run the hunt:
 
 ```
-Follow ~/i4departure/SKILL.md.
+Follow ~/i4departure/SKILL.md, section "HAR files and test runs".
+First run this check exactly as written. If it prints anything other than a line starting with OK, show its output, state INCONCLUSIVE with what is needed, and stop. Do not run the hunt.
+(
+cd ~/i4departure/testme || exit 1
+if [ ! -f testme.har ]; then
+  echo "INCONCLUSIVE: testme.har is not in ~/i4departure/testme. HAR files saved in the last 60 minutes:"
+  find ~ /windows /mnt /media /tmp -maxdepth 5 -iname '*.har' -mmin -60 -not -path '*/i4departure/fixtures/*' 2>/dev/null
+  echo "(nothing listed means no HAR was saved on this machine; check the browser's download list)"
+  exit 1
+fi
+jq -e '.log.entries | length > 0' testme.har >/dev/null 2>&1 || { echo "INCONCLUSIVE: testme.har is not valid HAR JSON"; exit 1; }
+c=$(jq -r '[.log.entries[]? | (.request.headers[]?, .response.headers[]?) | select((.name | ascii_downcase) == "cookie" or (.name | ascii_downcase) == "set-cookie" or (.name | ascii_downcase) == "authorization") | select(.value != "")] | length' testme.har)
+if [ "$c" -gt 0 ]; then echo "INCONCLUSIVE: testme.har holds $c cookie or authorization values. Export it again without them, then delete this file."; exit 1; fi
+n=$(jq -r '[.log.entries[]?.request | select((.postData.text // "") | test("testme\\.txt"))] | length' testme.har)
+echo "OK: valid HAR, no credentials, $n request(s) name testme.txt"
+if [ "$n" -eq 0 ]; then echo "NOTE: no request names testme.txt, so the upload may not be in this log."; fi
+)
+If it printed OK, run the hunt:
 I confirm this is a company-approved AI workspace for this data.
 Destinations: ~/i4departure/destinations.txt
 Data: ~/i4departure/testme/testme.har, ~/i4departure/testme/testme.txt
@@ -314,21 +384,41 @@ Report file name: report.md. Replace the report of any earlier run in that folde
 testme.txt is supplied for matching. Its presence in this list is not evidence that it was sent.
 Use only the shell tools the instructions list. Do not use Python or create script files.
 Do not save intermediate results. Delete the work folder before the run ends.
-When done, show report.md here. Then state PASS only if testme.har shows an upload and the event table has an Attachment row with file name testme.txt and destination ChatGPT. Otherwise state FAIL and why. Do not change the data or the report to make it pass.
+When done, show report.md here. Then state the result:
+- PASS only if testme.har shows an upload and the event table has an Attachment row with file name testme.txt and destination ChatGPT.
+- FAIL if the HAR was read and that row is missing or wrong, and say why.
+- INCONCLUSIVE if testme.har is missing, invalid or refused. A missing file is never a FAIL.
+Do not change the data or the report to reach a PASS.
 ```
 
 Expected row:
 
-| Event type | File name  | File type | File size                                      | Destination |
-| ---------- | ---------- | --------- | ---------------------------------------------- | ----------- |
-| Attachment | testme.txt | text      | 21 bytes, or "not visible" if the HAR lacks it | ChatGPT     |
+| Event type | File name  | File type | File size                       | Destination |
+| ---------- | ---------- | --------- | ------------------------------- | ----------- |
+| Attachment | testme.txt | text      | 1,572,864 bytes (declared size) | ChatGPT     |
 
 The HAR may contain session details. Delete `testme.har` when the test is done.
+
+**Step 4-d. Visibility probe (Claude Code) (optional)**
+
+This asks a different question: can this host's own logs show a visit to a watchlist destination at all? **This is the only step in the runbook that uses the network.** The prompt makes one DNS lookup of `chatgpt.com`, then looks for it in the last 5 minutes of the journal:
+
+```
+Visibility probe. Use shell tools only; do not use Python or create script files. Do not use sudo. Do not print log content.
+1. Run exactly this one command, then note the time it printed: getent hosts chatgpt.com > /dev/null; date -u +%FT%TZ. It does one DNS lookup of chatgpt.com. It is the only network use allowed in this probe.
+2. Create ~/i4departure/testme/work with mode 700. Export the last 5 minutes of the system journal into it: journalctl -o json --no-pager --since "5 minutes ago".
+3. Using the hostname matching rules built from ~/i4departure/destinations.txt (SKILL.md, Before you start, Watchlist check), count the records that name chatgpt.com. Print only the count and the names of the programs that wrote them.
+4. State VISIBLE if at least one record names chatgpt.com. Otherwise state NOT VISIBLE: this host's journal cannot show even a visit to a watchlist destination, so add DNS, proxy or endpoint logs as sources in Step 3.
+5. Delete the work folder before the run ends.
+```
+
+The result is VISIBLE or NOT VISIBLE. It is not a PASS or FAIL.
 
 ### Known limits
 
 - Step 1 was tested on one Linux system in a scratch home folder: both files downloaded from GitHub and matched their hashes, permissions were right, and a second run changed nothing. A hash mismatch, a missing `curl` and a failed download were not tested. A clean install of Claude Code on another system has not been tested.
 - The no-journal-access message in Step 1 was tested with a stand-in `journalctl` that fails, not with a real permission denial. The readable-journal and missing-`journalctl` cases were tested for real.
-- No report has been produced with shell tools only under the current rules. The Step 2 security check has not been run as written. Detection of a known upload has not been verified; Step 4 tests it.
+- No report has been produced with shell tools only under the current rules. The Step 2 security check has not been run as written. Detection of a known upload on a real capture has not been verified. Step 4-a tests the detector on synthetic HAR files, and Steps 4-b and 4-c test it on a real HAR.
+- The Step 4-a fixtures are synthetic. Their request shape is modelled on ChatGPT's upload flow and has not been checked against a real capture.
 - `destinations.txt` was last checked on 2026-11-26. The hunt warns when that date is more than 92 days old, so review the watchlist after 2027-02-26.
 - Step 3 replaces the contents of `report/`. Copy it elsewhere first if you want to keep that report.
