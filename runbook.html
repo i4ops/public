@@ -76,7 +76,7 @@ i4ops.ai uniquely, provably, affordably protects your sensitive business data in
 </tr>
 <tr>
 <td><code>journalctl</code> and read access to the system journal</td>
-<td>The default log source in step 3. Without it, supply other logs</td>
+<td>The default log source in Step 3. Without it, supply other logs</td>
 <td>Step 1</td>
 </tr>
 <tr>
@@ -86,12 +86,12 @@ i4ops.ai uniquely, provably, affordably protects your sensitive business data in
 </tr>
 <tr>
 <td>Chrome or Brave, and a ChatGPT account</td>
-<td>The step 4 test only</td>
+<td>The Step 4 test only</td>
 <td></td>
 </tr>
 </tbody>
 </table>
-<p>The runbook never installs software and never uses sudo. If step 1 lists a missing tool, install it yourself with your package manager (<code>uuidgen</code> is in <code>uuid-runtime</code> on Debian and Ubuntu, and in <code>util-linux</code> on Fedora and RHEL).</p>
+<p>The runbook never installs software and never uses sudo. If Step 1 lists a missing tool, install it yourself with your package manager (<code>uuidgen</code> is in <code>uuid-runtime</code> on Debian and Ubuntu, and in <code>util-linux</code> on Fedora and RHEL).</p>
 <h3 id="what-setup-creates">What Setup creates</h3>
 <table>
 <thead>
@@ -110,7 +110,7 @@ i4ops.ai uniquely, provably, affordably protects your sensitive business data in
 <tr>
 <td><code>~/i4departure/SKILL.md</code></td>
 <td>Step 1, downloaded</td>
-<td>The hunt steps and report format. Claude follows it in steps 3 and 4</td>
+<td>The hunt steps and report format. Claude follows it in Steps 3 and 4</td>
 </tr>
 <tr>
 <td><code>~/i4departure/destinations.txt</code></td>
@@ -144,9 +144,10 @@ i4ops.ai uniquely, provably, affordably protects your sensitive business data in
 <p>You review and edit human-readable AI prompts, then copy and paste them into Claude Code. Commands run on this one system only: no Python, no other scripting runtimes and no script files. Claude still writes the commands, so these rules depend on your review of each permission request.</p>
 <p>Commands run here, but their output, and any file content Claude reads, go to the Claude model service. Run this only on data you are allowed to send there. Step 2 shows where that service is.</p>
 <h3 id="step-1-set-up-this-system-terminal">Step 1. Set up this system (terminal)</h3>
-<p>Paste this one block into a terminal. It is the only block that does not go into Claude Code. It downloads <code>SKILL.md</code> and <code>destinations.txt</code> from https://github.com/i4ops/public into <code>~/i4departure/</code>, refusing any file whose SHA-256 differs from the hash in this runbook. Then it checks the tools and the journal, creates the folders in the table above, and checks the two files again. It does not touch your logs. Download the files yourself and read them first if you wish; the block never overwrites a file that already exists.</p>
+<p>Paste this one block into a terminal. It is the only block that does not go into Claude Code. It downloads <code>SKILL.md</code> and <code>destinations.txt</code> from https://github.com/i4ops/public into <code>~/i4departure/</code>, refusing any file whose SHA-256 differs from the hash in this runbook (Step 1-a). Then it checks the tools and the journal (Step 1-b), creates the folders in the table above (Step 1-c), and checks the two files again (Step 1-d). It does not touch your logs. Download the files yourself and read them first if you wish; the block never overwrites a file that already exists.</p>
 <p>The block runs in subshells, so a failed check prints a message and does not close your terminal. If a message says MISSING, NO JOURNAL ACCESS or STOP, fix that and run the block again.</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>(
+<div class="cb"><button class="copy" type="button">Copy</button><pre><code># Step 1-a. Download SKILL.md and destinations.txt
+(
 umask 077
 command -v curl &gt;/dev/null 2&gt;&amp;1 || { echo &quot;MISSING TOOL: curl is needed to download the hunt files. Install it, or copy SKILL.md and destinations.txt into ~/i4departure yourself.&quot;; exit 1; }
 mkdir -p ~/i4departure &amp;&amp; cd ~/i4departure || exit 1
@@ -164,6 +165,7 @@ for pair in SKILL.md:b5fd24bca17fd1f845e13b273c5b610affdbbc15f5ba92098b7ae6e2a57
 done
 )
 
+# Step 1-b. Check the tools and the journal
 (
 missing=&quot;&quot;
 for t in claude jq grep awk sed sort uniq cut tr wc head tail paste join comm split xargs find ls stat date hostname sha256sum openssl uuidgen printf cat mkdir cp mv rm chmod zcat tar unzip; do
@@ -184,11 +186,12 @@ else
     journalctl --disk-usage 2&gt;/dev/null
   else
     echo &quot;NO JOURNAL ACCESS: you cannot read the system journal. Your groups: $(id -nG)&quot;
-    echo &quot;Ask an administrator to add you to the adm or systemd-journal group, then log in again. Or list other log files on step 3's Sources: line. This runbook never uses sudo.&quot;
+    echo &quot;Ask an administrator to add you to the adm or systemd-journal group, then log in again. Or list other log files on Step 3's Sources: line. This runbook never uses sudo.&quot;
   fi
 fi
 )
 
+# Step 1-c. Create the folders
 (
 umask 077
 mkdir -p ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4departure/output
@@ -196,6 +199,7 @@ chmod 700 ~/i4departure ~/i4departure/specs ~/i4departure/report ~/i4departure/t
 ls -ld ~/i4departure ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4departure/output
 )
 
+# Step 1-d. Check the setup
 (
 cd ~/i4departure || exit 1
 for f in SKILL.md destinations.txt; do
@@ -212,9 +216,10 @@ done
 stat -c '%a %n' . SKILL.md destinations.txt specs report testme output
 )
 </code></pre></div>
-<p>If it reports no journal access or no <code>journalctl</code>, you can still continue, but step 3 needs other logs on its <code>Sources:</code> line or it stops.</p>
-<p>Expect mode <code>700</code> on the five folders and <code>600</code> on the two files, and "matches this runbook" for both files. If a copied file has another mode, run <code>chmod 600 ~/i4departure/SKILL.md ~/i4departure/destinations.txt</code>.</p>
+<p>If Step 1-b reports no journal access or no <code>journalctl</code>, you can still continue, but Step 3 needs other logs on its <code>Sources:</code> line or it stops.</p>
+<p>In Step 1-d, expect mode <code>700</code> on the five folders and <code>600</code> on the two files, and "matches this runbook" for both files. If a copied file has another mode, run <code>chmod 600 ~/i4departure/SKILL.md ~/i4departure/destinations.txt</code>.</p>
 <h3 id="step-2-start-claude-code-and-check-the-setup-and-security-claude-code">Step 2. Start Claude Code and check the setup and security (Claude Code)</h3>
+<p><strong>Step 2-a. Start Claude Code (terminal)</strong></p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>cd ~/i4departure &amp;&amp; claude
 </code></pre></div>
 <p>On first start Claude Code asks whether you trust this folder. Answer yes for this folder only, and sign in if asked.</p>
@@ -225,10 +230,11 @@ stat -c '%a %n' . SKILL.md destinations.txt specs report testme output
 <li>Review each permission request before you approve it.</li>
 </ul>
 <p><code>SKILL.md</code> defines the hunt and the report format: event table first, then executive summary, data queried, watchlist coverage, visibility gaps, usage, findings, actions, queries and the closing call to action.</p>
-<p>Paste this before step 3. Paste it again if you start a new session.</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Setup check and security check. Complete both parts before any user data is accessed.
+<p><strong>Step 2-b and Step 2-c. Check the setup and the security (Claude Code)</strong></p>
+<p>Paste this before Step 3. Paste it again if you start a new session.</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Setup check and security check. Complete Step 2-b and Step 2-c before any user data is accessed.
 
-Part 1. Check the ai-data-departure setup.
+Step 2-b. Check the ai-data-departure setup.
 1. Confirm ~/i4departure/SKILL.md and ~/i4departure/destinations.txt exist. If either is missing, stop and tell me.
 2. Report the owner, permissions and SHA-256 of both files, and the owner and permissions of ~/i4departure and its specs, report, testme and output folders.
 3. Check the watchlist, destinations.txt, without editing it. List each provider with its number of host patterns and unconfirmed entries. Give the file SHA-256, the &quot;Last checked&quot; date, whether that date is more than 92 days old, and any host line that does not parse.
@@ -236,7 +242,7 @@ Part 1. Check the ai-data-departure setup.
 Use shell tools only; do not use Python or other scripting languages.
 Do not open any log data.
 
-Part 2. Security check. Complete it before any user data is accessed.
+Step 2-c. Security check. Complete it before any user data is accessed.
 
 Rules:
 - Use read-only shell commands. Do not use Python or other scripting languages, run any script, or use the network.
@@ -260,20 +266,20 @@ Then state:
 Finish with an overall result and the items needing my decision. Do not fix or change anything, except writing the output file below. Do not continue to the next step until I approve.
 
 Save the result:
-- Write the full result of both parts, as shown in this chat, to ~/i4departure/output/&lt;today's date, YYYY-MM-DD&gt;step1.md, under the headings "## Part 1. Setup check" and "## Part 2. Security check". Start the file with the date, time (UTC) and host name.
+- Write the full result of Step 2-b and Step 2-c, as shown in this chat, to ~/i4departure/output/&lt;today's date, YYYY-MM-DD&gt;step1.md, under the headings "## Step 2-b. Setup check" and "## Step 2-c. Security check". Start the file with the date, time (UTC) and host name.
 - Never overwrite. If that file exists, append a new section with its own date and time. Create ~/i4departure/output with mode 700 if it is missing.
 - Use a shell redirect (cat with a quoted heredoc) and umask 077, then chmod 600 the file. Do not create script files, and do not touch any other file.
 - The file holds paths, hashes and host names. Do not write token, key or password values, or any log content, into it. Show variable and setting names only.
 - End your chat answer with the file's full path, its size and its SHA-256.
 </code></pre></div>
-<p>To add AI hosts to the watchlist, edit <code>~/i4departure/destinations.txt</code> with any editor before step 3. The format is explained at the top of the file. Start a new Claude Code session after <code>SKILL.md</code> or <code>destinations.txt</code> changes.</p>
+<p>To add AI hosts to the watchlist, edit <code>~/i4departure/destinations.txt</code> with any editor before Step 3. The format is explained at the top of the file. Start a new Claude Code session after <code>SKILL.md</code> or <code>destinations.txt</code> changes.</p>
 <h2 id="run-report">Run-report</h2>
 <p>Consolidate the data, run the hunt and read the result. Repeat as often as you want a report.</p>
 <h3 id="step-3-consolidate-the-data-and-run-the-report-claude-code">Step 3. Consolidate the data and run the report (Claude Code)</h3>
 <p>Replace the <code>Sources:</code> line with the paths of other logs to include, such as proxy, DLP, CASB, endpoint or DNS exports. Leave <code>none</code> if you have no others.</p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>I confirm this is a company-approved AI workspace for this data.
 
-Part 1. Consolidate hunt data into ~/i4departure/specs.
+Step 3-a. Consolidate hunt data into ~/i4departure/specs.
 
 Sources: none
 Local journal: if the data folder has no journal*.json file, export the last 14 days to journal-&lt;today's date, YYYY-MM-DD&gt;.json using journalctl -o json --no-pager --since &quot;14 days ago&quot;.
@@ -286,13 +292,13 @@ Rules:
 - Before exporting the journal, run journalctl --disk-usage. If it reports more than 2 GB, stop and tell me the figure before exporting.
 - If there is no journal to read and no other source is listed, stop and tell me: there is no data to hunt.
 - Use shell tools only. Do not use Python or other scripting languages, or create script files.
-- In part 1, do not print, search or read file contents into this chat. Report only file names, sizes, hashes and record counts.
+- In Step 3-a, do not print, search or read file contents into this chat. Report only file names, sizes, hashes and record counts.
 - Write manifest.csv in the data folder with one row for every data file directly in it: file, source path or command, size in bytes, SHA-256, collected time (UTC). Use &quot;unknown&quot; for the source or time of files that were already there. Do not list manifest.csv itself.
 
-At the end of part 1, show the manifest rows, any unavailable sources, and which kinds of log are missing for seeing uploads (attachments, prompts or outbound bytes), judged from the file types and names only.
-If part 1 stopped for any reason, do not start part 2.
+At the end of Step 3-a, show the manifest rows, any unavailable sources, and which kinds of log are missing for seeing uploads (attachments, prompts or outbound bytes), judged from the file types and names only.
+If Step 3-a stopped for any reason, do not start Step 3-b.
 
-Part 2. Follow ~/i4departure/SKILL.md.
+Step 3-b. Follow ~/i4departure/SKILL.md.
 Destinations: ~/i4departure/destinations.txt
 Data: every file listed in ~/i4departure/specs/manifest.csv. Check each SHA-256 first. If a file is missing or a hash differs, stop and tell me.
 Time zone: this machine's local time zone, read from /etc/timezone or, if that file is missing, from the offset shown by date +%z.
@@ -303,13 +309,13 @@ Use only the shell tools the instructions list. Do not use Python or create scri
 Do not save intermediate results. Delete the work folder before the run ends.
 State the report date, the data time range and the manifest hashes in the report.
 </code></pre></div>
-<p>Part 1 reuses an existing journal, which may be old. For a fresh one, replace the <code>Local journal:</code> line with: <code>Local journal: export the last 14 days to journal-&lt;today's date, YYYY-MM-DD&gt;.json using journalctl -o json --no-pager --since "14 days ago".</code> Part 2 reads every file listed in the manifest, so to leave older journals out, move them out of the data folder before running this step. The volume baseline needs at least 14 days of history.</p>
-<p>Logs that can support a sensitivity rating include DLP or CASB events, proxy or endpoint upload logs with file names, labels or hashes, and TLS inspection records. To match an uploaded file, list a copy of it on the <code>Sources:</code> line too. Keep identity and department mapping files out of the data folder; name them as extra lines in part 2.</p>
+<p>Step 3-a reuses an existing journal, which may be old. For a fresh one, replace the <code>Local journal:</code> line with: <code>Local journal: export the last 14 days to journal-&lt;today's date, YYYY-MM-DD&gt;.json using journalctl -o json --no-pager --since "14 days ago".</code> Step 3-b reads every file listed in the manifest, so to leave older journals out, move them out of the data folder before running this step. The volume baseline needs at least 14 days of history.</p>
+<p>Logs that can support a sensitivity rating include DLP or CASB events, proxy or endpoint upload logs with file names, labels or hashes, and TLS inspection records. To match an uploaded file, list a copy of it on the <code>Sources:</code> line too. Keep identity and department mapping files out of the data folder; name them as extra lines in Step 3-b.</p>
 <p>To use another time zone, replace the <code>Time zone:</code> line, for example with <code>Time zone: America/Los_Angeles</code>.</p>
 <p><code>/etc/passwd</code>, <code>/etc/group</code> and <code>/etc/hosts</code> supply user, group and host names for records from this machine only. For logs from other machines, supply mapping files as optional inputs.</p>
 <p>When a run finishes, <code>~/i4departure/report/</code> holds <code>report.md</code>, <code>findings.csv</code> and <code>identity-key.csv</code>. Each run replaces the previous one, so copy the folder elsewhere first to keep a report.</p>
 <h3 id="optional-inputs">Optional inputs</h3>
-<p>Add any of these as extra lines to part 2 of the step 3 block.</p>
+<p>Add any of these as extra lines to Step 3-b.</p>
 <table>
 <thead>
 <tr>
@@ -358,8 +364,8 @@ State the report date, the data time range and the manifest hashes in the report
 <li>Keep <code>specs/</code>, <code>report/</code> and <code>testme/</code> out of git.</li>
 </ul>
 <h3 id="step-4-test-optional">Step 4. Test (optional)</h3>
-<p>This checks that a real attachment to ChatGPT appears in the report. It sends only a harmless 21-byte test file. A host journal is unlikely to record an upload, so the test captures a browser network log (HAR) as the evidence. A DLP, CASB or TLS inspection proxy export that records the upload also works; use its path in place of <code>testme.har</code> in part 3.</p>
-<p><strong>Part 1. Create the test file (terminal), then attach it to ChatGPT (browser)</strong></p>
+<p>This checks that a real attachment to ChatGPT appears in the report. It sends only a harmless 21-byte test file. A host journal is unlikely to record an upload, so the test captures a browser network log (HAR) as the evidence. A DLP, CASB or TLS inspection proxy export that records the upload also works; use its path in place of <code>testme.har</code> in Step 4-b.</p>
+<p><strong>Step 4-a. Create the test file (terminal), then attach it to ChatGPT (browser)</strong></p>
 <p>In a terminal, create the file:</p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>(umask 077; echo &quot;this is a i4ops test&quot; &gt; ~/i4departure/testme/testme.txt; cat ~/i4departure/testme/testme.txt; wc -c ~/i4departure/testme/testme.txt; sha256sum ~/i4departure/testme/testme.txt)
 </code></pre></div>
@@ -371,7 +377,7 @@ State the report date, the data time range and the manifest hashes in the report
 <li>After the reply appears, export the network log as HAR with content. Do not choose an option that includes sensitive data such as cookies or sign-in headers.</li>
 <li>Save it as <code>~/i4departure/testme/testme.har</code>.</li>
 </ol>
-<p><strong>Part 2. Check the report (Claude Code)</strong></p>
+<p><strong>Step 4-b. Check the report (Claude Code)</strong></p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>Follow ~/i4departure/SKILL.md.
 I confirm this is a company-approved AI workspace for this data.
 Destinations: ~/i4departure/destinations.txt
@@ -409,8 +415,8 @@ When done, show report.md here. Then state PASS only if testme.har shows an uplo
 <h3 id="known-limits">Known limits</h3>
 <ul>
 <li>Step 1 was tested on one Linux system in a scratch home folder: both files downloaded from GitHub and matched their hashes, permissions were right, and a second run changed nothing. A hash mismatch, a missing <code>curl</code> and a failed download were not tested. A clean install of Claude Code on another system has not been tested.</li>
-<li>The no-journal-access message in step 1 was tested with a stand-in <code>journalctl</code> that fails, not with a real permission denial. The readable-journal and missing-<code>journalctl</code> cases were tested for real.</li>
-<li>No report has been produced with shell tools only under the current rules. The step 2 security check has not been run as written. Detection of a known upload has not been verified; step 4 tests it.</li>
+<li>The no-journal-access message in Step 1 was tested with a stand-in <code>journalctl</code> that fails, not with a real permission denial. The readable-journal and missing-<code>journalctl</code> cases were tested for real.</li>
+<li>No report has been produced with shell tools only under the current rules. The Step 2 security check has not been run as written. Detection of a known upload has not been verified; Step 4 tests it.</li>
 <li><code>destinations.txt</code> was last checked on 2026-11-26. The hunt warns when that date is more than 92 days old, so review the watchlist after 2027-02-26.</li>
 <li>Step 3 replaces the contents of <code>report/</code>. Copy it elsewhere first if you want to keep that report.</li>
 </ul>
