@@ -132,6 +132,11 @@ i4ops.ai uniquely, provably, affordably protects your sensitive business data in
 <td>Step 1</td>
 <td>Step 4 test files</td>
 </tr>
+<tr>
+<td><code>~/i4departure2/output/</code></td>
+<td>Step 1</td>
+<td>Step 2 writes its results to <code>output/&lt;date&gt;step1.md</code></td>
+</tr>
 </tbody>
 </table>
 <p>Nothing else is created: no symlink, no change to <code>~/.claude</code> and no installed software. <code>SKILL.md</code> and <code>destinations.txt</code> are plain text. Read them at https://github.com/i4ops/public before you download them.</p>
@@ -186,9 +191,9 @@ fi
 
 (
 umask 077
-mkdir -p ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme
-chmod 700 ~/i4departure2 ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme
-ls -ld ~/i4departure2 ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme
+mkdir -p ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme ~/i4departure2/output
+chmod 700 ~/i4departure2 ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme ~/i4departure2/output
+ls -ld ~/i4departure2 ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme ~/i4departure2/output
 )
 
 (
@@ -204,11 +209,11 @@ for f in SKILL.md destinations.txt; do
   else s=&quot;differs from this runbook (edited, or another version)&quot;; fi
   echo &quot;$f: $s&quot;
 done
-stat -c '%a %n' . SKILL.md destinations.txt specs report testme
+stat -c '%a %n' . SKILL.md destinations.txt specs report testme output
 )
 </code></pre></div>
 <p>If it reports no journal access or no <code>journalctl</code>, you can still continue, but step 3 needs other logs on its <code>Sources:</code> line or it stops.</p>
-<p>Expect mode <code>700</code> on the four folders and <code>600</code> on the two files, and "matches this runbook" for both files. If a copied file has another mode, run <code>chmod 600 ~/i4departure2/SKILL.md ~/i4departure2/destinations.txt</code>.</p>
+<p>Expect mode <code>700</code> on the five folders and <code>600</code> on the two files, and "matches this runbook" for both files. If a copied file has another mode, run <code>chmod 600 ~/i4departure2/SKILL.md ~/i4departure2/destinations.txt</code>.</p>
 <h3 id="step-2-start-claude-code-and-check-the-setup-and-security-claude-code">Step 2. Start Claude Code and check the setup and security (Claude Code)</h3>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>cd ~/i4departure2 &amp;&amp; claude
 </code></pre></div>
@@ -225,7 +230,7 @@ stat -c '%a %n' . SKILL.md destinations.txt specs report testme
 
 Part 1. Check the ai-data-departure setup.
 1. Confirm ~/i4departure2/SKILL.md and ~/i4departure2/destinations.txt exist. If either is missing, stop and tell me.
-2. Report the owner, permissions and SHA-256 of both files, and the owner and permissions of ~/i4departure2 and its specs, report and testme folders.
+2. Report the owner, permissions and SHA-256 of both files, and the owner and permissions of ~/i4departure2 and its specs, report, testme and output folders.
 3. Check the watchlist, destinations.txt, without editing it. List each provider with its number of host patterns and unconfirmed entries. Give the file SHA-256, the &quot;Last checked&quot; date, whether that date is more than 92 days old, and any host line that does not parse.
 4. List the numbered items of the Report section of SKILL.md.
 Use shell tools only; do not use Python or other scripting languages.
@@ -240,7 +245,7 @@ Rules:
 
 Check each item. Mark it PASS, FAIL or CANNOT VERIFY, and show the command used.
 1. Host: host name, current user, and whether this session runs on this host or is remote or cloud-hosted. State whether it can be controlled remotely.
-2. Storage: confirm ~/i4departure2 and its specs, report and testme folders are on local disks, not network or cloud-synced folders. Show where every symlink leads.
+2. Storage: confirm ~/i4departure2 and its specs, report, testme and output folders are on local disks, not network or cloud-synced folders. Show where every symlink leads.
 3. Access: owner and permissions of ~/i4departure2, its folders, SKILL.md, destinations.txt and the data files. FAIL anything other users can read or write.
 4. Model endpoint: the service that receives this session's prompts and tool output.
 5. Other outbound paths: connected MCP servers, configured hooks, enabled plugins and telemetry settings that could send data off this host.
@@ -252,7 +257,14 @@ Then state:
 - What stays on this host and what leaves it. Commands run here, but command output and any file content you read go to the model endpoint in item 4. Do not state that data stays on this host unless that endpoint is on this host.
 - What this check cannot prove.
 
-Finish with an overall result and the items needing my decision. Do not fix or change anything. Do not continue to the next step until I approve.
+Finish with an overall result and the items needing my decision. Do not fix or change anything, except writing the output file below. Do not continue to the next step until I approve.
+
+Save the result:
+- Write the full result of both parts, as shown in this chat, to ~/i4departure2/output/&lt;today's date, YYYY-MM-DD&gt;step1.md, under the headings "## Part 1. Setup check" and "## Part 2. Security check". Start the file with the date, time (UTC) and host name.
+- Never overwrite. If that file exists, append a new section with its own date and time. Create ~/i4departure2/output with mode 700 if it is missing.
+- Use a shell redirect (cat with a quoted heredoc) and umask 077, then chmod 600 the file. Do not create script files, and do not touch any other file.
+- The file holds paths, hashes and host names. Do not write token, key or password values, or any log content, into it. Show variable and setting names only.
+- End your chat answer with the file's full path, its size and its SHA-256.
 </code></pre></div>
 <p>To add AI hosts to the watchlist, edit <code>~/i4departure2/destinations.txt</code> with any editor before step 3. The format is explained at the top of the file. Start a new Claude Code session after <code>SKILL.md</code> or <code>destinations.txt</code> changes.</p>
 <h2 id="run-report">Run-report</h2>
