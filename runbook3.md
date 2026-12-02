@@ -47,6 +47,7 @@ The runbook never installs software and never uses sudo. If step 1 lists a missi
 | `~/i4departure2/specs/` | Step 1 | Data folder. Step 3 adds your logs and `manifest.csv` |
 | `~/i4departure2/report/` | Step 1 | Step 3 writes `report.md`, `findings.csv` and `identity-key.csv` here |
 | `~/i4departure2/testme/` | Step 1 | Step 4 test files |
+| `~/i4departure2/output/` | Step 1 | Step 2 writes its results to `output/<date>step1.md` |
 
 Nothing else is created: no symlink, no change to `~/.claude` and no installed software. `SKILL.md` and `destinations.txt` are plain text. Read them at https://github.com/i4ops/public before you download them.
 
@@ -108,9 +109,9 @@ fi
 
 (
 umask 077
-mkdir -p ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme
-chmod 700 ~/i4departure2 ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme
-ls -ld ~/i4departure2 ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme
+mkdir -p ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme ~/i4departure2/output
+chmod 700 ~/i4departure2 ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme ~/i4departure2/output
+ls -ld ~/i4departure2 ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme ~/i4departure2/output
 )
 
 (
@@ -126,14 +127,14 @@ for f in SKILL.md destinations.txt; do
   else s="differs from this runbook (edited, or another version)"; fi
   echo "$f: $s"
 done
-stat -c '%a %n' . SKILL.md destinations.txt specs report testme
+stat -c '%a %n' . SKILL.md destinations.txt specs report testme output
 )
 ```
 
 If it reports no journal access or no `journalctl`, you can still continue, but step 3 needs other logs on its `Sources:` line or it stops.
 
 
-Expect mode `700` on the four folders and `600` on the two files, and "matches this runbook" for both files. If a copied file has another mode, run `chmod 600 ~/i4departure2/SKILL.md ~/i4departure2/destinations.txt`.
+Expect mode `700` on the five folders and `600` on the two files, and "matches this runbook" for both files. If a copied file has another mode, run `chmod 600 ~/i4departure2/SKILL.md ~/i4departure2/destinations.txt`.
 
 ### Step 2. Start Claude Code and check the setup and security (Claude Code)
 
@@ -158,7 +159,7 @@ Setup check and security check. Complete both parts before any user data is acce
 
 Part 1. Check the ai-data-departure setup.
 1. Confirm ~/i4departure2/SKILL.md and ~/i4departure2/destinations.txt exist. If either is missing, stop and tell me.
-2. Report the owner, permissions and SHA-256 of both files, and the owner and permissions of ~/i4departure2 and its specs, report and testme folders.
+2. Report the owner, permissions and SHA-256 of both files, and the owner and permissions of ~/i4departure2 and its specs, report, testme and output folders.
 3. Check the watchlist, destinations.txt, without editing it. List each provider with its number of host patterns and unconfirmed entries. Give the file SHA-256, the "Last checked" date, whether that date is more than 92 days old, and any host line that does not parse.
 4. List the numbered items of the Report section of SKILL.md.
 Use shell tools only; do not use Python or other scripting languages.
@@ -173,7 +174,7 @@ Rules:
 
 Check each item. Mark it PASS, FAIL or CANNOT VERIFY, and show the command used.
 1. Host: host name, current user, and whether this session runs on this host or is remote or cloud-hosted. State whether it can be controlled remotely.
-2. Storage: confirm ~/i4departure2 and its specs, report and testme folders are on local disks, not network or cloud-synced folders. Show where every symlink leads.
+2. Storage: confirm ~/i4departure2 and its specs, report, testme and output folders are on local disks, not network or cloud-synced folders. Show where every symlink leads.
 3. Access: owner and permissions of ~/i4departure2, its folders, SKILL.md, destinations.txt and the data files. FAIL anything other users can read or write.
 4. Model endpoint: the service that receives this session's prompts and tool output.
 5. Other outbound paths: connected MCP servers, configured hooks, enabled plugins and telemetry settings that could send data off this host.
@@ -185,7 +186,14 @@ Then state:
 - What stays on this host and what leaves it. Commands run here, but command output and any file content you read go to the model endpoint in item 4. Do not state that data stays on this host unless that endpoint is on this host.
 - What this check cannot prove.
 
-Finish with an overall result and the items needing my decision. Do not fix or change anything. Do not continue to the next step until I approve.
+Finish with an overall result and the items needing my decision. Do not fix or change anything, except writing the output file below. Do not continue to the next step until I approve.
+
+Save the result:
+- Write the full result of both parts, as shown in this chat, to ~/i4departure2/output/<today's date, YYYY-MM-DD>step1.md, under the headings "## Part 1. Setup check" and "## Part 2. Security check". Start the file with the date, time (UTC) and host name.
+- Never overwrite. If that file exists, append a new section with its own date and time. Create ~/i4departure2/output with mode 700 if it is missing.
+- Use a shell redirect (cat with a quoted heredoc) and umask 077, then chmod 600 the file. Do not create script files, and do not touch any other file.
+- The file holds paths, hashes and host names. Do not write token, key or password values, or any log content, into it. Show variable and setting names only.
+- End your chat answer with the file's full path, its size and its SHA-256.
 ```
 
 To add AI hosts to the watchlist, edit `~/i4departure2/destinations.txt` with any editor before step 3. The format is explained at the top of the file. Start a new Claude Code session after `SKILL.md` or `destinations.txt` changes.
