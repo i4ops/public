@@ -1,6 +1,6 @@
 # Want to KNOW your sensitive data is secure with AI? -- i4ops.ai
 
-Version 3, 2026-12-01. Linux only.
+Version 3, 2026-12-02. Linux only.
 
 **Why this matters.** Frontier AI (ChatGPT, Claude, Copilot, Gemini etc) trains on your sensitive business data, sacrificing your unique ability to create customer value. This diagnostic tool gives an objective look at a single system without security intrusions. Don't take my word for it: Satya Nadella brief clip - https://www.youtube.com/watch?v=ATZ7B7e92iA
 
