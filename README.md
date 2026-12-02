@@ -27,3 +27,7 @@ No code runs on your system. The runbook is a set of shell blocks you paste into
 ## Privacy
 
 Command output and any file content Claude reads go to the Claude model service. Run the hunt only on data you are allowed to send there. Reports use pseudonyms by default.
+
+## License
+
+[MIT](LICENSE)
