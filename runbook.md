@@ -41,13 +41,13 @@ The runbook never installs software and never uses sudo. If step 1 lists a missi
 
 | Path | Created in | What it is |
 | ---- | ---------- | ---------- |
-| `~/i4departure2/` | Step 1 | Working folder, mode 700 |
-| `~/i4departure2/SKILL.md` | Step 1, downloaded | The hunt steps and report format. Claude follows it in steps 3 and 4 |
-| `~/i4departure2/destinations.txt` | Step 1, downloaded | The watchlist of AI providers and their hosts |
-| `~/i4departure2/specs/` | Step 1 | Data folder. Step 3 adds your logs and `manifest.csv` |
-| `~/i4departure2/report/` | Step 1 | Step 3 writes `report.md`, `findings.csv` and `identity-key.csv` here |
-| `~/i4departure2/testme/` | Step 1 | Step 4 test files |
-| `~/i4departure2/output/` | Step 1 | Step 2 writes its results to `output/<date>step1.md` |
+| `~/i4departure/` | Step 1 | Working folder, mode 700 |
+| `~/i4departure/SKILL.md` | Step 1, downloaded | The hunt steps and report format. Claude follows it in steps 3 and 4 |
+| `~/i4departure/destinations.txt` | Step 1, downloaded | The watchlist of AI providers and their hosts |
+| `~/i4departure/specs/` | Step 1 | Data folder. Step 3 adds your logs and `manifest.csv` |
+| `~/i4departure/report/` | Step 1 | Step 3 writes `report.md`, `findings.csv` and `identity-key.csv` here |
+| `~/i4departure/testme/` | Step 1 | Step 4 test files |
+| `~/i4departure/output/` | Step 1 | Step 2 writes its results to `output/<date>step1.md` |
 
 Nothing else is created: no symlink, no change to `~/.claude` and no installed software. `SKILL.md` and `destinations.txt` are plain text. Read them at https://github.com/i4ops/public before you download them.
 
@@ -59,15 +59,15 @@ Commands run here, but their output, and any file content Claude reads, go to th
 
 ### Step 1. Set up this system (terminal)
 
-Paste this one block into a terminal. It is the only block that does not go into Claude Code. It downloads `SKILL.md` and `destinations.txt` from https://github.com/i4ops/public into `~/i4departure2/`, refusing any file whose SHA-256 differs from the hash in this runbook. Then it checks the tools and the journal, creates the folders in the table above, and checks the two files again. It does not touch your logs. Download the files yourself and read them first if you wish; the block never overwrites a file that already exists.
+Paste this one block into a terminal. It is the only block that does not go into Claude Code. It downloads `SKILL.md` and `destinations.txt` from https://github.com/i4ops/public into `~/i4departure/`, refusing any file whose SHA-256 differs from the hash in this runbook. Then it checks the tools and the journal, creates the folders in the table above, and checks the two files again. It does not touch your logs. Download the files yourself and read them first if you wish; the block never overwrites a file that already exists.
 
 The block runs in subshells, so a failed check prints a message and does not close your terminal. If a message says MISSING, NO JOURNAL ACCESS or STOP, fix that and run the block again.
 
 ```
 (
 umask 077
-command -v curl >/dev/null 2>&1 || { echo "MISSING TOOL: curl is needed to download the hunt files. Install it, or copy SKILL.md and destinations.txt into ~/i4departure2 yourself."; exit 1; }
-mkdir -p ~/i4departure2 && cd ~/i4departure2 || exit 1
+command -v curl >/dev/null 2>&1 || { echo "MISSING TOOL: curl is needed to download the hunt files. Install it, or copy SKILL.md and destinations.txt into ~/i4departure yourself."; exit 1; }
+mkdir -p ~/i4departure && cd ~/i4departure || exit 1
 base=https://raw.githubusercontent.com/i4ops/public/main
 for pair in SKILL.md:b5fd24bca17fd1f845e13b273c5b610affdbbc15f5ba92098b7ae6e2a57cf3e9 destinations.txt:73b2c72f4237391412b14a6b59535aa97503eb93c7c296b86c076e85cb30394f; do
   f=${pair%%:*}; want=${pair##*:}
@@ -109,20 +109,20 @@ fi
 
 (
 umask 077
-mkdir -p ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme ~/i4departure2/output
-chmod 700 ~/i4departure2 ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme ~/i4departure2/output
-ls -ld ~/i4departure2 ~/i4departure2/specs ~/i4departure2/report ~/i4departure2/testme ~/i4departure2/output
+mkdir -p ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4departure/output
+chmod 700 ~/i4departure ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4departure/output
+ls -ld ~/i4departure ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4departure/output
 )
 
 (
-cd ~/i4departure2 || exit 1
+cd ~/i4departure || exit 1
 for f in SKILL.md destinations.txt; do
   case "$f" in
     SKILL.md) want=b5fd24bca17fd1f845e13b273c5b610affdbbc15f5ba92098b7ae6e2a57cf3e9 ;;
     destinations.txt) want=73b2c72f4237391412b14a6b59535aa97503eb93c7c296b86c076e85cb30394f ;;
   esac
   have=$(sha256sum "$f" 2>/dev/null | cut -d' ' -f1)
-  if [ -z "$have" ]; then s="MISSING (copy it into ~/i4departure2, then run this block again)"
+  if [ -z "$have" ]; then s="MISSING (copy it into ~/i4departure, then run this block again)"
   elif [ "$have" = "$want" ]; then s="matches this runbook"
   else s="differs from this runbook (edited, or another version)"; fi
   echo "$f: $s"
@@ -134,12 +134,12 @@ stat -c '%a %n' . SKILL.md destinations.txt specs report testme output
 If it reports no journal access or no `journalctl`, you can still continue, but step 3 needs other logs on its `Sources:` line or it stops.
 
 
-Expect mode `700` on the five folders and `600` on the two files, and "matches this runbook" for both files. If a copied file has another mode, run `chmod 600 ~/i4departure2/SKILL.md ~/i4departure2/destinations.txt`.
+Expect mode `700` on the five folders and `600` on the two files, and "matches this runbook" for both files. If a copied file has another mode, run `chmod 600 ~/i4departure/SKILL.md ~/i4departure/destinations.txt`.
 
 ### Step 2. Start Claude Code and check the setup and security (Claude Code)
 
 ```
-cd ~/i4departure2 && claude
+cd ~/i4departure && claude
 ```
 
 On first start Claude Code asks whether you trust this folder. Answer yes for this folder only, and sign in if asked.
@@ -158,8 +158,8 @@ Paste this before step 3. Paste it again if you start a new session.
 Setup check and security check. Complete both parts before any user data is accessed.
 
 Part 1. Check the ai-data-departure setup.
-1. Confirm ~/i4departure2/SKILL.md and ~/i4departure2/destinations.txt exist. If either is missing, stop and tell me.
-2. Report the owner, permissions and SHA-256 of both files, and the owner and permissions of ~/i4departure2 and its specs, report, testme and output folders.
+1. Confirm ~/i4departure/SKILL.md and ~/i4departure/destinations.txt exist. If either is missing, stop and tell me.
+2. Report the owner, permissions and SHA-256 of both files, and the owner and permissions of ~/i4departure and its specs, report, testme and output folders.
 3. Check the watchlist, destinations.txt, without editing it. List each provider with its number of host patterns and unconfirmed entries. Give the file SHA-256, the "Last checked" date, whether that date is more than 92 days old, and any host line that does not parse.
 4. List the numbered items of the Report section of SKILL.md.
 Use shell tools only; do not use Python or other scripting languages.
@@ -169,16 +169,16 @@ Part 2. Security check. Complete it before any user data is accessed.
 
 Rules:
 - Use read-only shell commands. Do not use Python or other scripting languages, run any script, or use the network.
-- In ~/i4departure2/specs, read only file names and metadata. Do not open, search or hash those files.
+- In ~/i4departure/specs, read only file names and metadata. Do not open, search or hash those files.
 - Never print token, key or password values. For environment variables and settings, show names only, except host names of service endpoints.
 
 Check each item. Mark it PASS, FAIL or CANNOT VERIFY, and show the command used.
 1. Host: host name, current user, and whether this session runs on this host or is remote or cloud-hosted. State whether it can be controlled remotely.
-2. Storage: confirm ~/i4departure2 and its specs, report, testme and output folders are on local disks, not network or cloud-synced folders. Show where every symlink leads.
-3. Access: owner and permissions of ~/i4departure2, its folders, SKILL.md, destinations.txt and the data files. FAIL anything other users can read or write.
+2. Storage: confirm ~/i4departure and its specs, report, testme and output folders are on local disks, not network or cloud-synced folders. Show where every symlink leads.
+3. Access: owner and permissions of ~/i4departure, its folders, SKILL.md, destinations.txt and the data files. FAIL anything other users can read or write.
 4. Model endpoint: the service that receives this session's prompts and tool output.
 5. Other outbound paths: connected MCP servers, configured hooks, enabled plugins and telemetry settings that could send data off this host.
-6. Script directories: find every script in ~/i4departure2 and ~/.claude (including scripts that hooks or plugins run). A script is a file ending .py, .sh, .bash, .js, .mjs, .ts, .rb, .pl, .awk or .jq, an executable file, or a file starting with #!. Show a table by user directory: full directory path, script names, owner, permissions and last modified time. For third-party folders with more than 20 scripts, show the directory and count.
+6. Script directories: find every script in ~/i4departure and ~/.claude (including scripts that hooks or plugins run). A script is a file ending .py, .sh, .bash, .js, .mjs, .ts, .rb, .pl, .awk or .jq, an executable file, or a file starting with #!. Show a table by user directory: full directory path, script names, owner, permissions and last modified time. For third-party folders with more than 20 scripts, show the directory and count.
 7. Network use: for each script and hook, count matches for curl, wget, ssh, scp, sftp, rsync, nc, /dev/tcp, http, socket, urllib, requests and smtplib. Report file paths and counts only. Flag every script with a match.
 
 Then state:
@@ -189,14 +189,14 @@ Then state:
 Finish with an overall result and the items needing my decision. Do not fix or change anything, except writing the output file below. Do not continue to the next step until I approve.
 
 Save the result:
-- Write the full result of both parts, as shown in this chat, to ~/i4departure2/output/<today's date, YYYY-MM-DD>step1.md, under the headings "## Part 1. Setup check" and "## Part 2. Security check". Start the file with the date, time (UTC) and host name.
-- Never overwrite. If that file exists, append a new section with its own date and time. Create ~/i4departure2/output with mode 700 if it is missing.
+- Write the full result of both parts, as shown in this chat, to ~/i4departure/output/<today's date, YYYY-MM-DD>step1.md, under the headings "## Part 1. Setup check" and "## Part 2. Security check". Start the file with the date, time (UTC) and host name.
+- Never overwrite. If that file exists, append a new section with its own date and time. Create ~/i4departure/output with mode 700 if it is missing.
 - Use a shell redirect (cat with a quoted heredoc) and umask 077, then chmod 600 the file. Do not create script files, and do not touch any other file.
 - The file holds paths, hashes and host names. Do not write token, key or password values, or any log content, into it. Show variable and setting names only.
 - End your chat answer with the file's full path, its size and its SHA-256.
 ```
 
-To add AI hosts to the watchlist, edit `~/i4departure2/destinations.txt` with any editor before step 3. The format is explained at the top of the file. Start a new Claude Code session after `SKILL.md` or `destinations.txt` changes.
+To add AI hosts to the watchlist, edit `~/i4departure/destinations.txt` with any editor before step 3. The format is explained at the top of the file. Start a new Claude Code session after `SKILL.md` or `destinations.txt` changes.
 ## Run-report
 
 Consolidate the data, run the hunt and read the result. Repeat as often as you want a report.
@@ -208,13 +208,13 @@ Replace the `Sources:` line with the paths of other logs to include, such as pro
 ```
 I confirm this is a company-approved AI workspace for this data.
 
-Part 1. Consolidate hunt data into ~/i4departure2/specs.
+Part 1. Consolidate hunt data into ~/i4departure/specs.
 
 Sources: none
 Local journal: if the data folder has no journal*.json file, export the last 14 days to journal-<today's date, YYYY-MM-DD>.json using journalctl -o json --no-pager --since "14 days ago".
 
 Rules:
-- Create the data folder if needed. Set ~/i4departure2 and the data folder to mode 700, and data files to 600.
+- Create the data folder if needed. Set ~/i4departure and the data folder to mode 700, and data files to 600.
 - Copy sources; do not move, edit or delete the originals.
 - Never overwrite a data file. If a name is taken by a different file, add the date and a number to the new name. Only manifest.csv is rewritten on each run.
 - Do not use sudo or new credentials. List any source you cannot read as unavailable.
@@ -227,12 +227,12 @@ Rules:
 At the end of part 1, show the manifest rows, any unavailable sources, and which kinds of log are missing for seeing uploads (attachments, prompts or outbound bytes), judged from the file types and names only.
 If part 1 stopped for any reason, do not start part 2.
 
-Part 2. Follow ~/i4departure2/SKILL.md.
-Destinations: ~/i4departure2/destinations.txt
-Data: every file listed in ~/i4departure2/specs/manifest.csv. Check each SHA-256 first. If a file is missing or a hash differs, stop and tell me.
+Part 2. Follow ~/i4departure/SKILL.md.
+Destinations: ~/i4departure/destinations.txt
+Data: every file listed in ~/i4departure/specs/manifest.csv. Check each SHA-256 first. If a file is missing or a hash differs, stop and tell me.
 Time zone: this machine's local time zone, read from /etc/timezone or, if that file is missing, from the offset shown by date +%z.
 Identity sources: /etc/passwd, /etc/group, /etc/hosts
-Output folder: ~/i4departure2/report
+Output folder: ~/i4departure/report
 Report file name: report.md. Replace the files of any earlier run in that folder.
 Use only the shell tools the instructions list. Do not use Python or create script files.
 Do not save intermediate results. Delete the work folder before the run ends.
@@ -247,7 +247,7 @@ To use another time zone, replace the `Time zone:` line, for example with `Time 
 
 `/etc/passwd`, `/etc/group` and `/etc/hosts` supply user, group and host names for records from this machine only. For logs from other machines, supply mapping files as optional inputs.
 
-When a run finishes, `~/i4departure2/report/` holds `report.md`, `findings.csv` and `identity-key.csv`. Each run replaces the previous one, so copy the folder elsewhere first to keep a report.
+When a run finishes, `~/i4departure/report/` holds `report.md`, `findings.csv` and `identity-key.csv`. Each run replaces the previous one, so copy the folder elsewhere first to keep a report.
 
 ### Optional inputs
 
@@ -281,26 +281,26 @@ This checks that a real attachment to ChatGPT appears in the report. It sends on
 In a terminal, create the file:
 
 ```
-(umask 077; echo "this is a i4ops test" > ~/i4departure2/testme/testme.txt; cat ~/i4departure2/testme/testme.txt; wc -c ~/i4departure2/testme/testme.txt; sha256sum ~/i4departure2/testme/testme.txt)
+(umask 077; echo "this is a i4ops test" > ~/i4departure/testme/testme.txt; cat ~/i4departure/testme/testme.txt; wc -c ~/i4departure/testme/testme.txt; sha256sum ~/i4departure/testme/testme.txt)
 ```
 
 Do this yourself in Chrome or Brave. Menu names vary by version.
 
 1. Open `chatgpt.com` and start a new chat.
 2. Open developer tools (F12), select the Network tab and turn on "Preserve log". Reload the page.
-3. Attach `~/i4departure2/testme/testme.txt`, type `i4ops test` and send.
+3. Attach `~/i4departure/testme/testme.txt`, type `i4ops test` and send.
 4. After the reply appears, export the network log as HAR with content. Do not choose an option that includes sensitive data such as cookies or sign-in headers.
-5. Save it as `~/i4departure2/testme/testme.har`.
+5. Save it as `~/i4departure/testme/testme.har`.
 
 **Part 2. Check the report (Claude Code)**
 
 ```
-Follow ~/i4departure2/SKILL.md.
+Follow ~/i4departure/SKILL.md.
 I confirm this is a company-approved AI workspace for this data.
-Destinations: ~/i4departure2/destinations.txt
-Data: ~/i4departure2/testme/testme.har, ~/i4departure2/testme/testme.txt
+Destinations: ~/i4departure/destinations.txt
+Data: ~/i4departure/testme/testme.har, ~/i4departure/testme/testme.txt
 Time zone: this machine's local time zone, read from /etc/timezone or, if that file is missing, from the offset shown by date +%z.
-Output folder: ~/i4departure2/testme
+Output folder: ~/i4departure/testme
 Report file name: report.md. Replace the report of any earlier run in that folder.
 testme.txt is supplied for matching. Its presence in this list is not evidence that it was sent.
 Use only the shell tools the instructions list. Do not use Python or create script files.
