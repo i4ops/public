@@ -432,8 +432,8 @@ When done, show selftest.md here. Then state PASS, FAIL or INCONCLUSIVE for each
 <li>Open <code>chatgpt.com</code> and start a new chat.</li>
 <li>Open developer tools (F12), select the Network tab and turn on "Preserve log". Reload the page.</li>
 <li>Attach <code>~/i4departure/testme/testme.txt</code>, type <code>i4ops test</code> and send.</li>
-<li>After the reply appears, export the network log as HAR with content. Do not choose an option that includes sensitive data such as cookies or sign-in headers.</li>
-<li>Save it as <code>~/i4departure/testme/testme.har</code>. Check the folder in the save dialog: the browser opens it at the last folder you used, not at Downloads. The folder must exist: the command above creates it. If the browser runs on another machine, copy the file into that folder on this one.</li>
+<li>After the reply appears, click the download arrow in the Network tab toolbar (Export HAR) and choose the option that includes content. Do not choose an option that includes sensitive data such as cookies or sign-in headers. Copying to the clipboard does not create a file.</li>
+<li>Save it anywhere you can find, such as Downloads. Step 4-c looks for a HAR saved after <code>testme.txt</code> was created, and copies it into place. If the browser runs on another machine, copy the file to this one first.</li>
 </ol>
 <p><strong>Step 4-c. Live test: check the HAR and the report (Claude Code) (optional)</strong></p>
 <p>Paste this into Claude Code. It checks the HAR first and prints INCONCLUSIVE and why if the file is missing, invalid or holds credentials; only if the check passes does it run the hunt:</p>
@@ -441,11 +441,17 @@ When done, show selftest.md here. Then state PASS, FAIL or INCONCLUSIVE for each
 First run this check exactly as written. If it prints anything other than a line starting with OK, show its output, state INCONCLUSIVE with what is needed, and stop. Do not run the hunt.
 (
 cd ~/i4departure/testme || exit 1
+if [ ! -f testme.txt ]; then echo &quot;INCONCLUSIVE: testme.txt is missing. Run Step 4-b first.&quot;; exit 1; fi
 if [ ! -f testme.har ]; then
-  echo &quot;INCONCLUSIVE: testme.har is not in ~/i4departure/testme. HAR files saved in the last 60 minutes:&quot;
-  find ~ /tmp -maxdepth 5 -iname '*.har' -mmin -60 -not -path '*/i4departure/fixtures/*' 2&gt;/dev/null
-  echo &quot;(nothing listed means no HAR was saved on this machine; check the browser's download list)&quot;
-  exit 1
+  found=$(find ~ /tmp -maxdepth 5 -iname '*.har' -newer testme.txt -not -path '*/i4departure/fixtures/*' 2&gt;/dev/null)
+  n=$(printf '%s' &quot;$found&quot; | grep -c .)
+  if [ &quot;$n&quot; -eq 1 ]; then
+    cp &quot;$found&quot; testme.har &amp;&amp; chmod 600 testme.har &amp;&amp; echo &quot;FOUND: copied $found to testme.har. Delete the original when the test is done.&quot;
+  elif [ &quot;$n&quot; -gt 1 ]; then
+    echo &quot;INCONCLUSIVE: $n HAR files are newer than testme.txt. Copy the right one to ~/i4departure/testme/testme.har:&quot;; echo &quot;$found&quot;; exit 1
+  else
+    echo &quot;INCONCLUSIVE: no HAR file newer than testme.txt exists under your home folder or /tmp, so the export was never saved. In the browser, open DevTools, Network tab, click the download arrow (Export HAR), save the file anywhere, then run this check again.&quot;; exit 1
+  fi
 fi
 jq -e '.log.entries | length &gt; 0' testme.har &gt;/dev/null 2&gt;&amp;1 || { echo &quot;INCONCLUSIVE: testme.har is not valid HAR JSON&quot;; exit 1; }
 c=$(jq -r '[.log.entries[]? | (.request.headers[]?, .response.headers[]?) | select((.name | ascii_downcase) == &quot;cookie&quot; or (.name | ascii_downcase) == &quot;set-cookie&quot; or (.name | ascii_downcase) == &quot;authorization&quot;) | select(.value != &quot;&quot;)] | length' testme.har)

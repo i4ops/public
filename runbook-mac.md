@@ -352,8 +352,8 @@ Do this yourself in Chrome or Brave. Menu names vary by version.
 1. Open `chatgpt.com` and start a new chat.
 2. Open developer tools (F12), select the Network tab and turn on "Preserve log". Reload the page.
 3. Attach `~/i4departure/testme/testme.txt`, type `i4ops test` and send.
-4. After the reply appears, export the network log as HAR with content. Do not choose an option that includes sensitive data such as cookies or sign-in headers.
-5. Save it as `~/i4departure/testme/testme.har`. Check the folder in the save dialog: the browser opens it at the last folder you used, not at Downloads. The folder must exist: the command above creates it. If the browser runs on another machine, copy the file into that folder on this one.
+4. After the reply appears, click the download arrow in the Network tab toolbar (Export HAR) and choose the option that includes content. Do not choose an option that includes sensitive data such as cookies or sign-in headers. Copying to the clipboard does not create a file.
+5. Save it anywhere you can find, such as Downloads. Step 4-c looks for a HAR saved after `testme.txt` was created, and copies it into place. If the browser runs on another machine, copy the file to this one first.
 
 **Step 4-c. Live test: check the HAR and the report (Claude Code) (optional)**
 
@@ -364,11 +364,17 @@ Follow ~/i4departure/SKILL.md, section "HAR files and test runs".
 First run this check exactly as written. If it prints anything other than a line starting with OK, show its output, state INCONCLUSIVE with what is needed, and stop. Do not run the hunt.
 (
 cd ~/i4departure/testme || exit 1
+if [ ! -f testme.txt ]; then echo "INCONCLUSIVE: testme.txt is missing. Run Step 4-b first."; exit 1; fi
 if [ ! -f testme.har ]; then
-  echo "INCONCLUSIVE: testme.har is not in ~/i4departure/testme. HAR files saved in the last 60 minutes:"
-  find ~ /Volumes /tmp -maxdepth 5 -iname '*.har' -mmin -60 -not -path '*/i4departure/fixtures/*' 2>/dev/null
-  echo "(nothing listed means no HAR was saved on this machine; check the browser's download list)"
-  exit 1
+  found=$(find ~ /tmp -maxdepth 5 -iname '*.har' -newer testme.txt -not -path '*/i4departure/fixtures/*' 2>/dev/null)
+  n=$(printf '%s' "$found" | grep -c .)
+  if [ "$n" -eq 1 ]; then
+    cp "$found" testme.har && chmod 600 testme.har && echo "FOUND: copied $found to testme.har. Delete the original when the test is done."
+  elif [ "$n" -gt 1 ]; then
+    echo "INCONCLUSIVE: $n HAR files are newer than testme.txt. Copy the right one to ~/i4departure/testme/testme.har:"; echo "$found"; exit 1
+  else
+    echo "INCONCLUSIVE: no HAR file newer than testme.txt exists under your home folder or /tmp, so the export was never saved. In the browser, open DevTools, Network tab, click the download arrow (Export HAR), save the file anywhere, then run this check again."; exit 1
+  fi
 fi
 jq -e '.log.entries | length > 0' testme.har >/dev/null 2>&1 || { echo "INCONCLUSIVE: testme.har is not valid HAR JSON"; exit 1; }
 c=$(jq -r '[.log.entries[]? | (.request.headers[]?, .response.headers[]?) | select((.name | ascii_downcase) == "cookie" or (.name | ascii_downcase) == "set-cookie" or (.name | ascii_downcase) == "authorization") | select(.value != "")] | length' testme.har)
