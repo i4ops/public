@@ -124,7 +124,7 @@ stat -c &#x27;%a %n&#x27; . SKILL.md destinations.txt specs report testme output
 
 Part 2. Setup check and security check. The rules below apply to Part 2.
 
-Step 2-b. Check the ai-data-departure setup.
+Step 1-e. Check the ai-data-departure setup.
 1. Confirm ./SKILL.md and ./destinations.txt exist. If either is missing, stop and tell me.
 2. Report the owner, permissions and SHA-256 of both files, and the owner and permissions of the working directory and its specs, report, testme and output folders.
 3. Check the watchlist, destinations.txt, without editing it. List each provider with its number of host patterns and unconfirmed entries. Give the file SHA-256, the &quot;Last checked&quot; date, whether that date is more than 92 days old, and any host line that does not parse.
@@ -132,7 +132,7 @@ Step 2-b. Check the ai-data-departure setup.
 Use shell tools only; do not use Python or other scripting languages.
 Do not open any log data.
 
-Step 2-c. Security check. Complete it before any user data is accessed.
+Step 1-f. Security check. Complete it before any user data is accessed.
 
 Rules:
 - Use read-only shell commands. Do not use Python or other scripting languages, run any script, or use the network.
@@ -156,7 +156,7 @@ Then state:
 Finish with an overall result and the items needing my decision. Do not fix or change anything, except writing the output file below. Do not continue to the next step until I approve.
 
 Save the result:
-- Write the full result of Step 2-b and Step 2-c, as shown in this chat, to ./output/&lt;today&#x27;s date, YYYY-MM-DD&gt;step1.md, under the headings &quot;## Step 2-b. Setup check&quot; and &quot;## Step 2-c. Security check&quot;. Start the file with the date, time (UTC) and host name.
+- Write the full result of Step 1-e and Step 1-f, as shown in this chat, to ./output/&lt;today&#x27;s date, YYYY-MM-DD&gt;step1.md, under the headings &quot;## Step 1-e. Setup check&quot; and &quot;## Step 1-f. Security check&quot;. Start the file with the title &quot;# &lt;today&#x27;s date, YYYY-MM-DD&gt; Setup Results&quot;, then the date, time (UTC) and host name.
 - Never overwrite. If that file exists, append a new section with its own date and time. Create ./output with mode 700 if it is missing.
 - Use a shell redirect (cat with a quoted heredoc) and umask 077, then chmod 600 the file. Do not create script files, and do not touch any other file.
 - The file holds paths, hashes and host names. Do not write token, key or password values, or any log content, into it. Show variable and setting names only.
