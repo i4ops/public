@@ -207,7 +207,7 @@ Rules:
 - Copy sources; do not move, edit or delete the originals.
 - Never overwrite a data file. If a name is taken by a different file, add the date and a number to the new name. Only manifest.csv is rewritten on each run.
 - Do not use sudo or new credentials. List any source you cannot read as unavailable.
-- Before exporting the journal, run journalctl --disk-usage. If it reports more than 2 GB, stop and tell me the figure before exporting.
+- Before exporting the journal, run journalctl --disk-usage, tell me the figure and continue, whatever its size. If the export fails or is cut off, delete the partial file it created, stop and tell me the error.
 - If there is no journal to read and no other source is listed, stop and tell me: there is no data to hunt.
 - Use shell tools only. Do not use Python or other scripting languages, or create script files.
 - In Step 3-a, do not print, search or read file contents into this chat. Report only file names, sizes, hashes and record counts.
