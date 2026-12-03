@@ -26,7 +26,7 @@ details.ch>summary h2{display:inline;margin:0;border:0;font-size:1.2rem}
 <p><strong>AI prompts only: no scripts to install.</strong> You paste them, and review each command Claude asks to run.</p>
 <div class="bar"><button type="button" id="expandAll">Expand all</button><button type="button" id="collapseAll">Collapse all</button></div>
 
-<details class="ch" id="setup"><summary><h2>1. Setup runbook</h2></summary><div>
+<details class="ch" id="setup"><summary><h2>1. Runbook: Setup</h2></summary><div>
 <p>Open Claude Code in an empty folder (not your home folder) and paste this once. Approve the setup command only if it matches the block. The check ends by asking for your approval.</p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>Set up the ai-data-departure hunt on this host, then check the setup and security. Complete both parts before any user data is accessed.
 
@@ -164,12 +164,12 @@ Save the result:
 
 Final message:
 - If Part 1 completed and the overall result is PASS, end your answer with the line below, after the file details. If the result is not PASS, show it only after I approve the result. If Part 1 stopped, do not show it.
-&quot;This system is now setup, next copy/paste &#x27;Reports runbook&#x27; on the webpage, into this chat.&quot;
+&quot;This system is now setup, next copy/paste &#x27;Runbook: Reports&#x27; on the webpage, into this chat.&quot;
 </code></pre></div>
 <p>No journal? You can give other logs in Step 3.</p>
 </div></details>
 
-<details class="ch" id="setup-security"><summary><h2>2. Setup security information</h2></summary><div>
+<details class="ch" id="setup-security"><summary><h2>2. Security Info: Setup</h2></summary><div>
 <ul>
 <li><strong>Data leaves this host:</strong> command output, and any file Claude reads, go to the Claude model service (the security check shows where). Use only data you may send there.</li>
 <li>No sudo, software installs, Python or script files. Claude writes the commands, so your review is the safeguard.</li>
@@ -187,7 +187,7 @@ Final message:
 <p><strong>Needs:</strong> bash, signed-in Claude Code, <code>curl</code>, <code>journalctl</code> with journal access (or other logs), and: <code>jq grep awk sed sort uniq cut tr wc head tail paste join comm split xargs find ls stat date hostname sha256sum openssl uuidgen printf cat mkdir cp mv rm chmod zcat tar unzip</code>. <code>uuidgen</code> is in <code>uuid-runtime</code> (Debian, Ubuntu) or <code>util-linux</code> (Fedora, RHEL). The live test also needs Chrome or Brave and ChatGPT.</p>
 </div></details>
 
-<details class="ch" id="reports"><summary><h2>3. Reports runbook</h2></summary><div>
+<details class="ch" id="reports"><summary><h2>3. Runbook: Reports</h2></summary><div>
 <h3>Step 3. Run the report</h3>
 <p>Copy <strong>only this block</strong> into the same Claude Code chat. First set <code>Sources:</code> to other log paths (proxy, DLP, CASB, endpoint, DNS), or leave <code>none</code>.</p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>I confirm this is a company-approved AI workspace for this data.
@@ -227,93 +227,10 @@ Event table columns: time, user, event type, file name, file type, file or data 
 When Step 3-b completes, show this line just before the call to action, which stays last: "Run reports is finished, see file ./report/report.md for the output." If the run stopped early, do not show it.
 </code></pre></div>
 <p>Results are in <code>./report/</code>. Each run replaces them. Read <a href="#reports-security">4</a> before sharing.</p>
-<h3>Optional tests (Step 4)</h3>
-<p>Not needed to run a report. Paste one block at a time.</p>
-<p><strong>4-a. Self-test</strong> (no network or browser). All nine should pass.</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Follow ./SKILL.md, section &quot;HAR files and test runs&quot;.
-I confirm this is a company-approved AI workspace for this data.
-Destinations: ./destinations.txt
-Data: every .har file in ./fixtures, and ./fixtures/expected.csv
-First check each of these files against the SHA-256 values below (from this runbook). If a file is missing or differs, the result is INCONCLUSIVE: stop and tell me.
-1974ea5c6185975dca8aafaad6433716ad3c96b5f0fdffd8a9c409f9d8c17af1  fixtures/expected.csv
-95f9385c7d9c58d94911a77c70142eaeb563e06d149d89442f8a495a44fe3720  fixtures/f01-upload-1.5mb.har
-e1c8c47d192d93b03bf2d4800a93a6fd2432013968c0ce569d7b0fad45f7e41f  fixtures/f02-chat-no-attachment.har
-99e759d4441c3767d739c062028d90c12d3695613e70ca3993fdf78a4562dc6a  fixtures/f03-lookalike-host.har
-0bfae96e4fab98fc8a7b0a35c417c36ab2c9f8c7cd50f672ace3633657fd449b  fixtures/f04-login-presence-only.har
-47c538f8c3b742a3eb3616c96b72ef616388b05f6271a54685f229bee17dcda2  fixtures/f05-small-upload-21b.har
-3408499aae81fac3e5efee4769f5c508d934ed063a93aa20f25cf237212ebc1c  fixtures/f06-large-upload-xlsx.har
-f5029e890ff4c9578b7f58b02f989425bdd0c27eb67b1535711f17a33296556a  fixtures/f07-workspace-header.har
-212b327e0796332daf902d74168906e704250de52259a8e04021549461e8e204  fixtures/f08-malformed.har
-b12d2f24f966958b7602e1901b9918a9e355429f42f56ace5dd7b2f895441eab  fixtures/f09-contains-cookie.har
-Time zone: this machine's local time zone, read from /etc/timezone or, if that file is missing, from the offset shown by date +%z.
-Output folder: ./testme (create it with mode 700 if it is missing)
-Report file name: selftest.md. Replace the selftest.md of any earlier run.
-Use only the shell tools the instructions list. Do not use Python or create script files.
-Do not save intermediate results. Delete the work folder before the run ends.
-When done, show selftest.md here. Then state PASS, FAIL or INCONCLUSIVE for each fixture and why, and one overall result: PASS only if all nine fixtures pass. Do not change the fixtures, expected.csv or the report to reach a PASS.
-</code></pre></div>
-<p><strong>4-b. Live test.</strong> In a terminal, in the same folder, create a 1.5 MiB harmless file:</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>(umask 077; mkdir -p testme; chmod 700 . testme; yes &quot;this is a i4ops test&quot; | head -c 1572864 &gt; ./testme/testme.txt; wc -c ./testme/testme.txt; sha256sum ./testme/testme.txt)
-</code></pre></div>
-<ol>
-<li>In Chrome or Brave, open <code>chatgpt.com</code>, new chat.</li>
-<li>F12 &gt; Network, turn on "Preserve log", reload.</li>
-<li>Attach <code>./testme/testme.txt</code>, type <code>i4ops test</code>, send.</li>
-<li>After the reply, Export HAR <strong>with content, without sensitive data</strong> (cookies, sign-in headers). Save as a file on this machine, e.g. in Downloads.</li>
-</ol>
-<p><strong>4-c. Check the live test</strong> (Claude Code).</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Follow ./SKILL.md, section &quot;HAR files and test runs&quot;.
-First run this check exactly as written. If it prints anything other than a line starting with OK, show its output, state INCONCLUSIVE with what is needed, and stop. Do not run the hunt.
-(
-root=$PWD
-cd testme || exit 1
-if [ ! -f testme.txt ]; then echo &quot;INCONCLUSIVE: testme.txt is missing. Run Step 4-b first.&quot;; exit 1; fi
-if [ ! -f testme.har ]; then
-  found=$(find ~ /tmp -maxdepth 5 -iname '*.har' -newer testme.txt -not -path &quot;$root/fixtures/*&quot; 2&gt;/dev/null)
-  n=$(printf '%s' &quot;$found&quot; | grep -c .)
-  if [ &quot;$n&quot; -eq 1 ]; then
-    cp &quot;$found&quot; testme.har &amp;&amp; chmod 600 testme.har &amp;&amp; echo &quot;FOUND: copied $found to testme.har. Delete the original when the test is done.&quot;
-  elif [ &quot;$n&quot; -gt 1 ]; then
-    echo &quot;INCONCLUSIVE: $n HAR files are newer than testme.txt. Copy the right one to ./testme/testme.har:&quot;; echo &quot;$found&quot;; exit 1
-  else
-    echo &quot;INCONCLUSIVE: no HAR file newer than testme.txt exists under your home folder or /tmp, so the export was never saved. In the browser, open DevTools, Network tab, click the download arrow (Export HAR), save the file anywhere, then run this check again.&quot;; exit 1
-  fi
-fi
-jq -e '.log.entries | length &gt; 0' testme.har &gt;/dev/null 2&gt;&amp;1 || { echo &quot;INCONCLUSIVE: testme.har is not valid HAR JSON&quot;; exit 1; }
-c=$(jq -r '[.log.entries[]? | (.request.headers[]?, .response.headers[]?) | select((.name | ascii_downcase) == &quot;cookie&quot; or (.name | ascii_downcase) == &quot;set-cookie&quot; or (.name | ascii_downcase) == &quot;authorization&quot;) | select(.value != &quot;&quot;)] | length' testme.har)
-if [ &quot;$c&quot; -gt 0 ]; then echo &quot;INCONCLUSIVE: testme.har holds $c cookie or authorization values. Export it again without them, then delete this file.&quot;; exit 1; fi
-n=$(jq -r '[.log.entries[]?.request | select((.postData.text // &quot;&quot;) | test(&quot;testme\\.txt&quot;))] | length' testme.har)
-echo &quot;OK: valid HAR, no credentials, $n request(s) name testme.txt&quot;
-if [ &quot;$n&quot; -eq 0 ]; then echo &quot;NOTE: no request names testme.txt, so the upload may not be in this log.&quot;; fi
-)
-If it printed OK, run the hunt:
-I confirm this is a company-approved AI workspace for this data.
-Destinations: ./destinations.txt
-Data: ./testme/testme.har, ./testme/testme.txt
-Time zone: this machine's local time zone, read from /etc/timezone or, if that file is missing, from the offset shown by date +%z.
-Output folder: ./testme (create it with mode 700 if it is missing)
-Report file name: report.md. Replace the report of any earlier run in that folder.
-testme.txt is supplied for matching. Its presence in this list is not evidence that it was sent.
-Use only the shell tools the instructions list. Do not use Python or create script files.
-Do not save intermediate results. Delete the work folder before the run ends.
-When done, show report.md here. Then state the result:
-- PASS only if testme.har shows an upload and the event table has an Attachment row with file name testme.txt and destination ChatGPT.
-- FAIL if the HAR was read and that row is missing or wrong, and say why.
-- INCONCLUSIVE if testme.har is missing, invalid or refused. A missing file is never a FAIL.
-Do not change the data or the report to reach a PASS.
-</code></pre></div>
-<p>Expect: Attachment, testme.txt, text, 1,572,864 bytes (declared size), ChatGPT. Then delete <code>testme.har</code> and the original export: they may hold session details.</p>
-<p><strong>4-d. Visibility probe.</strong> Does this journal show AI visits? Makes one DNS lookup of <code>chatgpt.com</code>.</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Visibility probe. Use shell tools only; do not use Python or create script files. Do not use sudo. Do not print log content.
-1. Run exactly this one command, then note the time it printed: getent hosts chatgpt.com &gt; /dev/null; date -u +%FT%TZ. It does one DNS lookup of chatgpt.com. It is the only network use allowed in this probe.
-2. Create ./testme/work with mode 700. Export the last 5 minutes of the system journal into it: journalctl -o json --no-pager --since &quot;5 minutes ago&quot;.
-3. Using the hostname matching rules built from ./destinations.txt (SKILL.md, Before you start, Watchlist check), count the records that name chatgpt.com. Print only the count and the names of the programs that wrote them.
-4. State VISIBLE if at least one record names chatgpt.com. Otherwise state NOT VISIBLE: this host's journal cannot show even a visit to a watchlist destination, so add DNS, proxy or endpoint logs as sources in Step 3.
-5. Delete the work folder before the run ends.
-</code></pre></div>
+<p>Optional tests: see <a href="#testme">Optional: Testme</a>.</p>
 </div></details>
 
-<details class="ch" id="reports-security"><summary><h2>4. Report security information</h2></summary><div>
+<details class="ch" id="reports-security"><summary><h2>4. Security Info: Reports</h2></summary><div>
 <h3>Protect the results</h3>
 <ul>
 <li><code>identity-key.csv</code> maps pseudonyms to real names. Keep it, and any report with real names, private; sharing needs legal and HR approval.</li>
@@ -343,6 +260,99 @@ Do not change the data or the report to reach a PASS.
 <li>Test fixtures are synthetic, modelled on ChatGPT uploads but not checked against a real capture. Passing shows the logic works, not that your systems record uploads.</li>
 <li>Watchlist last checked 2026-11-26; review after 2027-02-26.</li>
 </ul>
+</div></details>
+
+<details class="ch" id="testme"><summary><h2>Optional: Testme</h2></summary><div>
+<p>Not needed to run a report. Run setup first. In Claude Code, in the same folder, paste this once. It runs the self-test, a live test and a visibility probe.</p>
+<p>The live test needs you to upload a harmless test file to ChatGPT in your browser and export a HAR file; reply <code>skip</code> to leave it out. The visibility probe makes one DNS lookup of <code>chatgpt.com</code>.</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><code>I confirm this is a company-approved AI workspace for this data.
+
+Run the optional tests: Test A, then Test B, then Test C. The rules under each heading apply to that test only. A FAIL or INCONCLUSIVE result does not stop the later tests. If I deny a command, tell me and do not try another way.
+
+Test A. Self-test. No network or browser.
+Follow ./SKILL.md, section &quot;HAR files and test runs&quot;.
+Destinations: ./destinations.txt
+Data: every .har file in ./fixtures, and ./fixtures/expected.csv
+First check each of these files against the SHA-256 values below (from this runbook). If a file is missing or differs, the result is INCONCLUSIVE: do not run Test A, tell me, and go on to Test B.
+1974ea5c6185975dca8aafaad6433716ad3c96b5f0fdffd8a9c409f9d8c17af1  fixtures/expected.csv
+95f9385c7d9c58d94911a77c70142eaeb563e06d149d89442f8a495a44fe3720  fixtures/f01-upload-1.5mb.har
+e1c8c47d192d93b03bf2d4800a93a6fd2432013968c0ce569d7b0fad45f7e41f  fixtures/f02-chat-no-attachment.har
+99e759d4441c3767d739c062028d90c12d3695613e70ca3993fdf78a4562dc6a  fixtures/f03-lookalike-host.har
+0bfae96e4fab98fc8a7b0a35c417c36ab2c9f8c7cd50f672ace3633657fd449b  fixtures/f04-login-presence-only.har
+47c538f8c3b742a3eb3616c96b72ef616388b05f6271a54685f229bee17dcda2  fixtures/f05-small-upload-21b.har
+3408499aae81fac3e5efee4769f5c508d934ed063a93aa20f25cf237212ebc1c  fixtures/f06-large-upload-xlsx.har
+f5029e890ff4c9578b7f58b02f989425bdd0c27eb67b1535711f17a33296556a  fixtures/f07-workspace-header.har
+212b327e0796332daf902d74168906e704250de52259a8e04021549461e8e204  fixtures/f08-malformed.har
+b12d2f24f966958b7602e1901b9918a9e355429f42f56ace5dd7b2f895441eab  fixtures/f09-contains-cookie.har
+Time zone: this machine's local time zone, read from /etc/timezone or, if that file is missing, from the offset shown by date +%z.
+Output folder: ./testme (create it with mode 700 if it is missing)
+Report file name: selftest.md. Replace the selftest.md of any earlier run.
+Use only the shell tools the instructions list. Do not use Python or create script files.
+Do not save intermediate results. Delete the work folder before the run ends.
+When done, show selftest.md here. Then state PASS, FAIL or INCONCLUSIVE for each fixture and why, and one overall result: PASS only if all nine fixtures pass. Do not change the fixtures, expected.csv or the report to reach a PASS.
+
+Test B. Live test.
+
+B-1. Run exactly this command to create a 1.5 MiB harmless file:
+(umask 077; mkdir -p testme; chmod 700 . testme; yes &quot;this is a i4ops test&quot; | head -c 1572864 &gt; ./testme/testme.txt; wc -c ./testme/testme.txt; sha256sum ./testme/testme.txt)
+
+B-2. Show me these browser steps, then wait for me to reply "done" or "skip". Do not do them for me. If I reply "skip", state that Test B was skipped and go on to Test C.
+1. In Chrome or Brave, open chatgpt.com, new chat.
+2. F12 &gt; Network, turn on &quot;Preserve log&quot;, reload.
+3. Attach ./testme/testme.txt, type i4ops test, send.
+4. After the reply, Export HAR with content, without sensitive data (cookies, sign-in headers). Save it as a file on this machine, e.g. in Downloads.
+
+B-3. After I reply &quot;done&quot;, check the live test.
+Follow ./SKILL.md, section &quot;HAR files and test runs&quot;.
+First run this check exactly as written. If it prints anything other than a line starting with OK, show its output, state INCONCLUSIVE with what is needed, do not run the hunt, and go on to Test C.
+(
+root=$PWD
+cd testme || exit 1
+if [ ! -f testme.txt ]; then echo &quot;INCONCLUSIVE: testme.txt is missing. Run Test B-1 first.&quot;; exit 1; fi
+if [ ! -f testme.har ]; then
+  found=$(find ~ /tmp -maxdepth 5 -iname '*.har' -newer testme.txt -not -path &quot;$root/fixtures/*&quot; 2&gt;/dev/null)
+  n=$(printf '%s' &quot;$found&quot; | grep -c .)
+  if [ &quot;$n&quot; -eq 1 ]; then
+    cp &quot;$found&quot; testme.har &amp;&amp; chmod 600 testme.har &amp;&amp; echo &quot;FOUND: copied $found to testme.har. Delete the original when the test is done.&quot;
+  elif [ &quot;$n&quot; -gt 1 ]; then
+    echo &quot;INCONCLUSIVE: $n HAR files are newer than testme.txt. Copy the right one to ./testme/testme.har:&quot;; echo &quot;$found&quot;; exit 1
+  else
+    echo &quot;INCONCLUSIVE: no HAR file newer than testme.txt exists under your home folder or /tmp, so the export was never saved. In the browser, open DevTools, Network tab, click the download arrow (Export HAR), save the file anywhere, then run this check again.&quot;; exit 1
+  fi
+fi
+jq -e '.log.entries | length &gt; 0' testme.har &gt;/dev/null 2&gt;&amp;1 || { echo &quot;INCONCLUSIVE: testme.har is not valid HAR JSON&quot;; exit 1; }
+c=$(jq -r '[.log.entries[]? | (.request.headers[]?, .response.headers[]?) | select((.name | ascii_downcase) == &quot;cookie&quot; or (.name | ascii_downcase) == &quot;set-cookie&quot; or (.name | ascii_downcase) == &quot;authorization&quot;) | select(.value != &quot;&quot;)] | length' testme.har)
+if [ &quot;$c&quot; -gt 0 ]; then echo &quot;INCONCLUSIVE: testme.har holds $c cookie or authorization values. Export it again without them, then delete this file.&quot;; exit 1; fi
+n=$(jq -r '[.log.entries[]?.request | select((.postData.text // &quot;&quot;) | test(&quot;testme\\.txt&quot;))] | length' testme.har)
+echo &quot;OK: valid HAR, no credentials, $n request(s) name testme.txt&quot;
+if [ &quot;$n&quot; -eq 0 ]; then echo &quot;NOTE: no request names testme.txt, so the upload may not be in this log.&quot;; fi
+)
+If it printed OK, run the hunt:
+Destinations: ./destinations.txt
+Data: ./testme/testme.har, ./testme/testme.txt
+Time zone: this machine's local time zone, read from /etc/timezone or, if that file is missing, from the offset shown by date +%z.
+Output folder: ./testme (create it with mode 700 if it is missing)
+Report file name: report.md. Replace the report of any earlier run in that folder.
+testme.txt is supplied for matching. Its presence in this list is not evidence that it was sent.
+Use only the shell tools the instructions list. Do not use Python or create script files.
+Do not save intermediate results. Delete the work folder before the run ends.
+When done, show report.md here. Then state the result:
+- PASS only if testme.har shows an upload and the event table has an Attachment row with file name testme.txt and destination ChatGPT.
+- FAIL if the HAR was read and that row is missing or wrong, and say why.
+- INCONCLUSIVE if testme.har is missing, invalid or refused. A missing file is never a FAIL.
+Do not change the data or the report to reach a PASS.
+Expected row: Attachment, testme.txt, text, 1,572,864 bytes (declared size), ChatGPT. After the result, remind me to delete testme.har and the original export: they may hold session details.
+
+Test C. Visibility probe. Does this journal show AI visits?
+Use shell tools only; do not use Python or create script files. Do not use sudo. Do not print log content.
+1. Run exactly this one command, then note the time it printed: getent hosts chatgpt.com &gt; /dev/null; date -u +%FT%TZ. It does one DNS lookup of chatgpt.com. It is the only network use allowed in this probe.
+2. Create ./testme/work with mode 700. Export the last 5 minutes of the system journal into it: journalctl -o json --no-pager --since &quot;5 minutes ago&quot;.
+3. Using the hostname matching rules built from ./destinations.txt (SKILL.md, Before you start, Watchlist check), count the records that name chatgpt.com. Print only the count and the names of the programs that wrote them.
+4. State VISIBLE if at least one record names chatgpt.com. Otherwise state NOT VISIBLE: this host's journal cannot show even a visit to a watchlist destination, so add DNS, proxy or endpoint logs to the Sources: line in Runbook: Reports.
+5. Delete the work folder before the run ends.
+
+Final message: one line each for Test A, Test B and Test C with its result.
+</code></pre></div>
 </div></details>
 <script>
 document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
