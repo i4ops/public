@@ -208,7 +208,7 @@ api (SageMaker inference):
   runtime.sagemaker.*.api.aws
   runtime-fips.sagemaker.*.amazonaws.com
   runtime-fips.sagemaker.*.api.aws
-api (management: setup, agents and knowledge bases):
+api (management - setup, agents and knowledge bases):
   bedrock.*.amazonaws.com
   bedrock-fips.*.amazonaws.com
   bedrock-agent.*.amazonaws.com

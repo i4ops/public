@@ -82,7 +82,7 @@ while read -r want f; do
   else rm -f "$f.new"; echo "STOP: $f from GitHub does not match the SHA-256 in this runbook. Nothing was installed."; fi
 done <<'EOF'
 182f8d39bb395ed5e394c3150fc1c954016cc0100f63047d7d8098de16b31ec4  SKILL.md
-73b2c72f4237391412b14a6b59535aa97503eb93c7c296b86c076e85cb30394f  destinations.txt
+fbdd315f7969908fa0c9c4dfec604f0ae604b2a67d9c90d532b009b0b3080437  destinations.txt
 1974ea5c6185975dca8aafaad6433716ad3c96b5f0fdffd8a9c409f9d8c17af1  fixtures/expected.csv
 95f9385c7d9c58d94911a77c70142eaeb563e06d149d89442f8a495a44fe3720  fixtures/f01-upload-1.5mb.har
 e1c8c47d192d93b03bf2d4800a93a6fd2432013968c0ce569d7b0fad45f7e41f  fixtures/f02-chat-no-attachment.har
@@ -132,7 +132,7 @@ ls -ld ~/i4departure ~/i4departure/specs ~/i4departure/report ~/i4departure/test
 cd ~/i4departure || exit 1
 sha256sum -c 2>&1 <<'EOF' | sed 's/: OK$/: matches this runbook/; s/: FAILED open or read$/: MISSING (run Step 1-a again)/; s/: FAILED$/: differs from this runbook (edited, or another version)/'
 182f8d39bb395ed5e394c3150fc1c954016cc0100f63047d7d8098de16b31ec4  SKILL.md
-73b2c72f4237391412b14a6b59535aa97503eb93c7c296b86c076e85cb30394f  destinations.txt
+fbdd315f7969908fa0c9c4dfec604f0ae604b2a67d9c90d532b009b0b3080437  destinations.txt
 1974ea5c6185975dca8aafaad6433716ad3c96b5f0fdffd8a9c409f9d8c17af1  fixtures/expected.csv
 95f9385c7d9c58d94911a77c70142eaeb563e06d149d89442f8a495a44fe3720  fixtures/f01-upload-1.5mb.har
 e1c8c47d192d93b03bf2d4800a93a6fd2432013968c0ce569d7b0fad45f7e41f  fixtures/f02-chat-no-attachment.har

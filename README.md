@@ -25,7 +25,7 @@ No code runs on your system. The runbook is a set of shell blocks you paste into
 `SKILL.md`, `destinations.txt` and the fixtures are checked by SHA-256 in Step 1 (a file that does not match is not installed):
 
 - `SKILL.md`: `182f8d39bb395ed5e394c3150fc1c954016cc0100f63047d7d8098de16b31ec4`
-- `destinations.txt`: `73b2c72f4237391412b14a6b59535aa97503eb93c7c296b86c076e85cb30394f`
+- `destinations.txt`: `fbdd315f7969908fa0c9c4dfec604f0ae604b2a67d9c90d532b009b0b3080437`
 - The fixtures: listed in the runbook, Step 1-a
 
 ## Privacy
