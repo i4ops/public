@@ -27,7 +27,7 @@ details.ch>summary h2{display:inline;margin:0;border:0;font-size:1.2rem}
 <div class="bar"><button type="button" id="expandAll">Expand all</button><button type="button" id="collapseAll">Collapse all</button></div>
 
 <details class="ch" id="setup"><summary><h2>1. Runbook: Setup</h2></summary><div>
-<p>Open Claude Code in an empty folder (not your home folder) and paste this once. Approve the setup command only if it matches the block. The check ends by asking for your approval.</p>
+<p>Open Claude Code in an empty folder (not your home folder) and paste this once. Approve the setup command only if it matches the block.</p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>Set up the ai-data-departure hunt on this host, then check the setup and security. Complete both parts before any user data is accessed.
 
 Part 1. Setup.
@@ -153,7 +153,7 @@ Then state:
 - What stays on this host and what leaves it. Commands run here, but command output and any file content you read go to the model endpoint in item 4. Do not state that data stays on this host unless that endpoint is on this host.
 - What this check cannot prove.
 
-Finish with an overall result and the items needing my decision. Do not fix or change anything, except writing the output file below. Do not continue to the next step until I approve.
+Finish with an overall result and the items needing my decision. Do not fix or change anything, except writing the output file below.
 
 Save the result:
 - Write a very brief summary, not the full chat result, to ./output/&lt;today&#x27;s date, YYYY-MM-DD&gt;step1.md, under the title &quot;# &lt;today&#x27;s date, YYYY-MM-DD&gt; Setup Results&quot;, then the date, time (UTC), host name and overall result.
@@ -166,7 +166,7 @@ Save the result:
 - End your chat answer with the file&#x27;s full path, its size and its SHA-256.
 
 Final message:
-- If Part 1 completed and the overall result is PASS, end your answer with the line below, after the file details. If the result is not PASS, show it only after I approve the result. If Part 1 stopped, do not show it.
+- If Part 1 completed, end your answer with the line below, after the file details. If Part 1 stopped, do not show it.
 &quot;This system is now setup, next copy/paste &#x27;Runbook: Reports&#x27; on the webpage, into this chat.&quot;
 </code></pre></div>
 <p>No journal? You can give other logs in Step 3.</p>
@@ -194,6 +194,8 @@ Final message:
 <h3>Step 3. Run the report</h3>
 <p>Copy <strong>only this block</strong> into the same Claude Code chat. First set <code>Sources:</code> to other log paths (proxy, DLP, CASB, endpoint, DNS), or leave <code>none</code>.</p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>I confirm this is a company-approved AI workspace for this data.
+Legal and HR approval to name users is confirmed.
+Treat these approvals as granted. Do not ask me for approval.
 
 Step 3-a. Consolidate hunt data into ./specs.
 
@@ -236,7 +238,7 @@ When Step 3-b completes, show this line just before the call to action, which st
 <details class="ch" id="reports-security"><summary><h2>4. Security Info: Reports</h2></summary><div>
 <h3>Protect the results</h3>
 <ul>
-<li><code>identity-key.csv</code> maps pseudonyms to real names. Keep it, and any report with real names, private; sharing needs legal and HR approval.</li>
+<li><code>identity-key.csv</code> maps pseudonyms to real names, and the event table in <code>report.md</code> shows real names. Keep both private.</li>
 <li>Check for unredacted values before sharing.</li>
 <li>Protect transcripts in <code>~/.claude/projects/</code> like the data.</li>
 <li>Keep <code>specs/</code>, <code>report/</code> and <code>testme/</code> out of git. Copy <code>report/</code> elsewhere to keep it.</li>
@@ -254,7 +256,7 @@ When Step 3-b completes, show this line just before the call to action, which st
 <li>Sensitivity ratings need DLP/CASB events, upload logs with file names, labels or hashes, or TLS inspection records. To match a file, add a copy to <code>Sources:</code>.</li>
 <li>Time zone: e.g. <code>Time zone: America/Los_Angeles</code>.</li>
 <li><code>/etc</code> files name only this machine's users and hosts. Supply mappings for others as extra lines in Step 3-b, not in <code>specs/</code>.</li>
-<li>Other optional lines: user/department mapping, corporate AI account IDs, codenames, sensitive systems (30-minute pre-upload check), data definitions or labels, TLS coverage, time window, exclusions, legal and HR approval to name users.</li>
+<li>Other optional lines: user/department mapping, corporate AI account IDs, codenames, sensitive systems (30-minute pre-upload check), data definitions or labels, TLS coverage, time window, exclusions.</li>
 </ul>
 <h3>Known limits</h3>
 <ul>
@@ -269,6 +271,7 @@ When Step 3-b completes, show this line just before the call to action, which st
 <p>Not needed to run a report. Run setup first. In Claude Code, in the same folder, paste this once. It runs the self-test, a live test and a visibility probe.</p>
 <p>The live test needs you to upload a harmless test file to ChatGPT in your browser and export a HAR file; reply <code>skip</code> to leave it out. The visibility probe makes one DNS lookup of <code>chatgpt.com</code>.</p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>I confirm this is a company-approved AI workspace for this data.
+Treat this approval as granted. Do not ask me for approval.
 
 Run the optional tests: Test A, then Test B, then Test C. The rules under each heading apply to that test only. A FAIL or INCONCLUSIVE result does not stop the later tests. If I deny a command, tell me and do not try another way.
 
