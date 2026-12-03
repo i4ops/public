@@ -156,10 +156,13 @@ Then state:
 Finish with an overall result and the items needing my decision. Do not fix or change anything, except writing the output file below. Do not continue to the next step until I approve.
 
 Save the result:
-- Write the full result of Step 1-e and Step 1-f, as shown in this chat, to ./output/&lt;today&#x27;s date, YYYY-MM-DD&gt;step1.md, under the headings &quot;## Step 1-e. Setup check&quot; and &quot;## Step 1-f. Security check&quot;. Start the file with the title &quot;# &lt;today&#x27;s date, YYYY-MM-DD&gt; Setup Results&quot;, then the date, time (UTC) and host name.
+- Write a very brief summary, not the full chat result, to ./output/&lt;today&#x27;s date, YYYY-MM-DD&gt;step1.md, under the title &quot;# &lt;today&#x27;s date, YYYY-MM-DD&gt; Setup Results&quot;, then the date, time (UTC), host name and overall result.
+- Say that the files were downloaded to the working directory, giving its path, or that they were already there if Step 1-a downloaded nothing.
+- Then use the headings &quot;## Step 1-e. Setup check&quot; (3 lines at most) and &quot;## Step 1-f. Security check&quot; (one table with one short line per item, then 4 lines at most).
+- Do not include an appendix, command lists, per-file tables or the items needing my decision. Show the decisions in chat only.
 - Never overwrite. If that file exists, append a new section with its own date and time. Create ./output with mode 700 if it is missing.
 - Use a shell redirect (cat with a quoted heredoc) and umask 077, then chmod 600 the file. Do not create script files, and do not touch any other file.
-- The file holds paths, hashes and host names. Do not write token, key or password values, or any log content, into it. Show variable and setting names only.
+- The file may hold paths and host names. Do not write token, key or password values, or any log content, into it. Show variable and setting names only.
 - End your chat answer with the file&#x27;s full path, its size and its SHA-256.
 
 Final message:
