@@ -41,8 +41,8 @@ Part 1. Setup.
 # Step 1-a. Download SKILL.md, destinations.txt and the test fixtures
 (
 umask 077
-command -v curl &gt;/dev/null 2&gt;&amp;1 || { echo &quot;MISSING TOOL: curl is needed to download the hunt files. Install it, or copy the files into ~/i4departure yourself.&quot;; exit 1; }
-mkdir -p ~/i4departure/fixtures &amp;&amp; cd ~/i4departure || exit 1
+command -v curl &gt;/dev/null 2&gt;&amp;1 || { echo &quot;MISSING TOOL: curl is needed to download the hunt files. Install it, or copy the files into this folder yourself.&quot;; exit 1; }
+mkdir -p fixtures || exit 1
 base=https://raw.githubusercontent.com/i4ops/public/main
 while read -r want f; do
   if [ -e &quot;$f&quot; ]; then
@@ -98,13 +98,12 @@ fi
 # Step 1-c. Create the folders
 (
 umask 077
-mkdir -p ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4departure/output
-chmod 700 ~/i4departure ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4departure/output
-ls -ld ~/i4departure ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4departure/output
+mkdir -p specs report testme output
+chmod 700 . specs report testme output
+ls -ld . specs report testme output
 )
 # Step 1-d. Check the setup
 (
-cd ~/i4departure || exit 1
 sha256sum -c 2&gt;&amp;1 &lt;&lt;&#x27;EOF&#x27; | sed &#x27;s/: OK$/: matches this runbook/; s/: FAILED open or read$/: MISSING (run Step 1-a again)/; s/: FAILED$/: differs from this runbook (edited, or another version)/&#x27;
 182f8d39bb395ed5e394c3150fc1c954016cc0100f63047d7d8098de16b31ec4  SKILL.md
 fbdd315f7969908fa0c9c4dfec604f0ae604b2a67d9c90d532b009b0b3080437  destinations.txt
@@ -126,8 +125,8 @@ stat -c &#x27;%a %n&#x27; . SKILL.md destinations.txt specs report testme output
 Part 2. Setup check and security check. The rules below apply to Part 2.
 
 Step 2-b. Check the ai-data-departure setup.
-1. Confirm ~/i4departure/SKILL.md and ~/i4departure/destinations.txt exist. If either is missing, stop and tell me.
-2. Report the owner, permissions and SHA-256 of both files, and the owner and permissions of ~/i4departure and its specs, report, testme and output folders.
+1. Confirm ./SKILL.md and ./destinations.txt exist. If either is missing, stop and tell me.
+2. Report the owner, permissions and SHA-256 of both files, and the owner and permissions of the working directory and its specs, report, testme and output folders.
 3. Check the watchlist, destinations.txt, without editing it. List each provider with its number of host patterns and unconfirmed entries. Give the file SHA-256, the &quot;Last checked&quot; date, whether that date is more than 92 days old, and any host line that does not parse.
 4. List the numbered items of the Report section of SKILL.md.
 Use shell tools only; do not use Python or other scripting languages.
@@ -137,16 +136,16 @@ Step 2-c. Security check. Complete it before any user data is accessed.
 
 Rules:
 - Use read-only shell commands. Do not use Python or other scripting languages, run any script, or use the network.
-- In ~/i4departure/specs, read only file names and metadata. Do not open, search or hash those files.
+- In ./specs, read only file names and metadata. Do not open, search or hash those files.
 - Never print token, key or password values. For environment variables and settings, show names only, except host names of service endpoints.
 
 Check each item. Mark it PASS, FAIL or CANNOT VERIFY, and show the command used.
 1. Host: host name, current user, and whether this session runs on this host or is remote or cloud-hosted. State whether it can be controlled remotely.
-2. Storage: confirm ~/i4departure and its specs, report, testme and output folders are on local disks, not network or cloud-synced folders. Show where every symlink leads.
-3. Access: owner and permissions of ~/i4departure, its folders, SKILL.md, destinations.txt and the data files. FAIL anything other users can read or write.
+2. Storage: confirm the working directory and its specs, report, testme and output folders are on local disks, not network or cloud-synced folders. Show where every symlink leads.
+3. Access: owner and permissions of the working directory, its folders, SKILL.md, destinations.txt and the data files. FAIL anything other users can read or write.
 4. Model endpoint: the service that receives this session&#x27;s prompts and tool output.
 5. Other outbound paths: connected MCP servers, configured hooks, enabled plugins and telemetry settings that could send data off this host.
-6. Script directories: find every script in ~/i4departure and ~/.claude (including scripts that hooks or plugins run). A script is a file ending .py, .sh, .bash, .js, .mjs, .ts, .rb, .pl, .awk or .jq, an executable file, or a file starting with #!. Show a table by user directory: full directory path, script names, owner, permissions and last modified time. For third-party folders with more than 20 scripts, show the directory and count.
+6. Script directories: find every script in the working directory and ~/.claude (including scripts that hooks or plugins run). A script is a file ending .py, .sh, .bash, .js, .mjs, .ts, .rb, .pl, .awk or .jq, an executable file, or a file starting with #!. Show a table by user directory: full directory path, script names, owner, permissions and last modified time. For third-party folders with more than 20 scripts, show the directory and count.
 7. Network use: for each script and hook, count matches for curl, wget, ssh, scp, sftp, rsync, nc, /dev/tcp, http, socket, urllib, requests and smtplib. Report file paths and counts only. Flag every script with a match.
 
 Then state:
@@ -157,8 +156,8 @@ Then state:
 Finish with an overall result and the items needing my decision. Do not fix or change anything, except writing the output file below. Do not continue to the next step until I approve.
 
 Save the result:
-- Write the full result of Step 2-b and Step 2-c, as shown in this chat, to ~/i4departure/output/&lt;today&#x27;s date, YYYY-MM-DD&gt;step1.md, under the headings &quot;## Step 2-b. Setup check&quot; and &quot;## Step 2-c. Security check&quot;. Start the file with the date, time (UTC) and host name.
-- Never overwrite. If that file exists, append a new section with its own date and time. Create ~/i4departure/output with mode 700 if it is missing.
+- Write the full result of Step 2-b and Step 2-c, as shown in this chat, to ./output/&lt;today&#x27;s date, YYYY-MM-DD&gt;step1.md, under the headings &quot;## Step 2-b. Setup check&quot; and &quot;## Step 2-c. Security check&quot;. Start the file with the date, time (UTC) and host name.
+- Never overwrite. If that file exists, append a new section with its own date and time. Create ./output with mode 700 if it is missing.
 - Use a shell redirect (cat with a quoted heredoc) and umask 077, then chmod 600 the file. Do not create script files, and do not touch any other file.
 - The file holds paths, hashes and host names. Do not write token, key or password values, or any log content, into it. Show variable and setting names only.
 - End your chat answer with the file&#x27;s full path, its size and its SHA-256.
@@ -175,7 +174,7 @@ Final message:
 <li><strong>Data leaves this host:</strong> command output, and any file Claude reads, go to the Claude model service (the security check shows where). Use only data you may send there.</li>
 <li>No sudo, software installs, Python or script files. Claude writes the commands, so your review is the safeguard.</li>
 <li>Setup downloads from <a href="https://github.com/i4ops/public">github.com/i4ops/public</a> and rejects any file with a wrong SHA-256. It never overwrites downloaded files or exports logs. You can read the files first.</li>
-<li>Everything is created in <code>~/i4departure/</code> (mode 700). No change to <code>~/.claude</code>.</li>
+<li>Everything is created in the folder where you open Claude Code (the working directory, set to mode 700). No change to <code>~/.claude</code>.</li>
 </ul>
 <table>
 <tr><th>Item</th><th>Contents</th></tr>
@@ -193,13 +192,13 @@ Final message:
 <p>Copy <strong>only this block</strong> into the same Claude Code chat. First set <code>Sources:</code> to other log paths (proxy, DLP, CASB, endpoint, DNS), or leave <code>none</code>.</p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>I confirm this is a company-approved AI workspace for this data.
 
-Step 3-a. Consolidate hunt data into ~/i4departure/specs.
+Step 3-a. Consolidate hunt data into ./specs.
 
 Sources: none
 Local journal: if the data folder has no journal*.json file, export the last 14 days to journal-&lt;today's date, YYYY-MM-DD&gt;.json using journalctl -o json --no-pager --since &quot;14 days ago&quot;.
 
 Rules:
-- Create the data folder if needed. Set ~/i4departure and the data folder to mode 700, and data files to 600.
+- Create the data folder if needed. Set the working directory and the data folder to mode 700, and data files to 600.
 - Copy sources; do not move, edit or delete the originals.
 - Never overwrite a data file. If a name is taken by a different file, add the date and a number to the new name. Only manifest.csv is rewritten on each run.
 - Do not use sudo or new credentials. List any source you cannot read as unavailable.
@@ -212,12 +211,12 @@ Rules:
 At the end of Step 3-a, show the manifest rows, any unavailable sources, and which kinds of log are missing for seeing uploads (attachments, prompts or outbound bytes), judged from the file types and names only.
 If Step 3-a stopped for any reason, do not start Step 3-b.
 
-Step 3-b. Follow ~/i4departure/SKILL.md.
-Destinations: ~/i4departure/destinations.txt
-Data: every file listed in ~/i4departure/specs/manifest.csv. Check each SHA-256 first. If a file is missing or a hash differs, stop and tell me.
+Step 3-b. Follow ./SKILL.md.
+Destinations: ./destinations.txt
+Data: every file listed in ./specs/manifest.csv. Check each SHA-256 first. If a file is missing or a hash differs, stop and tell me.
 Time zone: this machine's local time zone, read from /etc/timezone or, if that file is missing, from the offset shown by date +%z.
 Identity sources: /etc/passwd, /etc/group, /etc/hosts
-Output folder: ~/i4departure/report (create it with mode 700 if it is missing)
+Output folder: ./report (create it with mode 700 if it is missing)
 Report file name: report.md. Replace the files of any earlier run in that folder.
 Use only the shell tools the instructions list. Do not use Python or create script files.
 Do not save intermediate results. Delete the work folder before the run ends.
@@ -225,16 +224,16 @@ State the report date, the data time range and the manifest hashes in the report
 Keep chat output short: no command listings or running commentary. After Step 3-a show only the manifest rows, unavailable sources and missing log kinds. After Step 3-b show only the event table, verdict, report path and call to action.
 Event table wording: in rows with no attached file, use event type "text, no attachment" and file name "no attachment", with file type "n/a". Where the logs show text sent with no file, give file or data size "n/a". Where the logs cannot show whether text or a file was sent (including Activity only rows), add "*" to the event type and file name, give size "n/a", and put this note above the table: "*Display label only. The logs cannot show whether text was typed or a file was attached." In rows where a file was sent, use event type "with attachment" and keep the file name, type and size.
 Event table columns: time, user, event type, file name, file type, file or data size, destination. Leave out the Sensitivity and Basis columns, in place of what SKILL.md lists.
-When Step 3-b completes, show this line just before the call to action, which stays last: "Run reports is finished, see file ~/i4departure/report/report.md for the output." If the run stopped early, do not show it.
+When Step 3-b completes, show this line just before the call to action, which stays last: "Run reports is finished, see file ./report/report.md for the output." If the run stopped early, do not show it.
 </code></pre></div>
-<p>Results are in <code>~/i4departure/report/</code>. Each run replaces them. Read <a href="#reports-security">4</a> before sharing.</p>
+<p>Results are in <code>./report/</code>. Each run replaces them. Read <a href="#reports-security">4</a> before sharing.</p>
 <h3>Optional tests (Step 4)</h3>
 <p>Not needed to run a report. Paste one block at a time.</p>
 <p><strong>4-a. Self-test</strong> (no network or browser). All nine should pass.</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Follow ~/i4departure/SKILL.md, section &quot;HAR files and test runs&quot;.
+<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Follow ./SKILL.md, section &quot;HAR files and test runs&quot;.
 I confirm this is a company-approved AI workspace for this data.
-Destinations: ~/i4departure/destinations.txt
-Data: every .har file in ~/i4departure/fixtures, and ~/i4departure/fixtures/expected.csv
+Destinations: ./destinations.txt
+Data: every .har file in ./fixtures, and ./fixtures/expected.csv
 First check each of these files against the SHA-256 values below (from this runbook). If a file is missing or differs, the result is INCONCLUSIVE: stop and tell me.
 1974ea5c6185975dca8aafaad6433716ad3c96b5f0fdffd8a9c409f9d8c17af1  fixtures/expected.csv
 95f9385c7d9c58d94911a77c70142eaeb563e06d149d89442f8a495a44fe3720  fixtures/f01-upload-1.5mb.har
@@ -247,34 +246,35 @@ f5029e890ff4c9578b7f58b02f989425bdd0c27eb67b1535711f17a33296556a  fixtures/f07-w
 212b327e0796332daf902d74168906e704250de52259a8e04021549461e8e204  fixtures/f08-malformed.har
 b12d2f24f966958b7602e1901b9918a9e355429f42f56ace5dd7b2f895441eab  fixtures/f09-contains-cookie.har
 Time zone: this machine's local time zone, read from /etc/timezone or, if that file is missing, from the offset shown by date +%z.
-Output folder: ~/i4departure/testme (create it with mode 700 if it is missing)
+Output folder: ./testme (create it with mode 700 if it is missing)
 Report file name: selftest.md. Replace the selftest.md of any earlier run.
 Use only the shell tools the instructions list. Do not use Python or create script files.
 Do not save intermediate results. Delete the work folder before the run ends.
 When done, show selftest.md here. Then state PASS, FAIL or INCONCLUSIVE for each fixture and why, and one overall result: PASS only if all nine fixtures pass. Do not change the fixtures, expected.csv or the report to reach a PASS.
 </code></pre></div>
-<p><strong>4-b. Live test.</strong> In a terminal, create a 1.5 MiB harmless file:</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>(umask 077; mkdir -p ~/i4departure/testme; chmod 700 ~/i4departure ~/i4departure/testme; yes &quot;this is a i4ops test&quot; | head -c 1572864 &gt; ~/i4departure/testme/testme.txt; wc -c ~/i4departure/testme/testme.txt; sha256sum ~/i4departure/testme/testme.txt)
+<p><strong>4-b. Live test.</strong> In a terminal, in the same folder, create a 1.5 MiB harmless file:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><code>(umask 077; mkdir -p testme; chmod 700 . testme; yes &quot;this is a i4ops test&quot; | head -c 1572864 &gt; ./testme/testme.txt; wc -c ./testme/testme.txt; sha256sum ./testme/testme.txt)
 </code></pre></div>
 <ol>
 <li>In Chrome or Brave, open <code>chatgpt.com</code>, new chat.</li>
 <li>F12 &gt; Network, turn on "Preserve log", reload.</li>
-<li>Attach <code>~/i4departure/testme/testme.txt</code>, type <code>i4ops test</code>, send.</li>
+<li>Attach <code>./testme/testme.txt</code>, type <code>i4ops test</code>, send.</li>
 <li>After the reply, Export HAR <strong>with content, without sensitive data</strong> (cookies, sign-in headers). Save as a file on this machine, e.g. in Downloads.</li>
 </ol>
 <p><strong>4-c. Check the live test</strong> (Claude Code).</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Follow ~/i4departure/SKILL.md, section &quot;HAR files and test runs&quot;.
+<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Follow ./SKILL.md, section &quot;HAR files and test runs&quot;.
 First run this check exactly as written. If it prints anything other than a line starting with OK, show its output, state INCONCLUSIVE with what is needed, and stop. Do not run the hunt.
 (
-cd ~/i4departure/testme || exit 1
+root=$PWD
+cd testme || exit 1
 if [ ! -f testme.txt ]; then echo &quot;INCONCLUSIVE: testme.txt is missing. Run Step 4-b first.&quot;; exit 1; fi
 if [ ! -f testme.har ]; then
-  found=$(find ~ /tmp -maxdepth 5 -iname '*.har' -newer testme.txt -not -path '*/i4departure/fixtures/*' 2&gt;/dev/null)
+  found=$(find ~ /tmp -maxdepth 5 -iname '*.har' -newer testme.txt -not -path &quot;$root/fixtures/*&quot; 2&gt;/dev/null)
   n=$(printf '%s' &quot;$found&quot; | grep -c .)
   if [ &quot;$n&quot; -eq 1 ]; then
     cp &quot;$found&quot; testme.har &amp;&amp; chmod 600 testme.har &amp;&amp; echo &quot;FOUND: copied $found to testme.har. Delete the original when the test is done.&quot;
   elif [ &quot;$n&quot; -gt 1 ]; then
-    echo &quot;INCONCLUSIVE: $n HAR files are newer than testme.txt. Copy the right one to ~/i4departure/testme/testme.har:&quot;; echo &quot;$found&quot;; exit 1
+    echo &quot;INCONCLUSIVE: $n HAR files are newer than testme.txt. Copy the right one to ./testme/testme.har:&quot;; echo &quot;$found&quot;; exit 1
   else
     echo &quot;INCONCLUSIVE: no HAR file newer than testme.txt exists under your home folder or /tmp, so the export was never saved. In the browser, open DevTools, Network tab, click the download arrow (Export HAR), save the file anywhere, then run this check again.&quot;; exit 1
   fi
@@ -288,10 +288,10 @@ if [ &quot;$n&quot; -eq 0 ]; then echo &quot;NOTE: no request names testme.txt, 
 )
 If it printed OK, run the hunt:
 I confirm this is a company-approved AI workspace for this data.
-Destinations: ~/i4departure/destinations.txt
-Data: ~/i4departure/testme/testme.har, ~/i4departure/testme/testme.txt
+Destinations: ./destinations.txt
+Data: ./testme/testme.har, ./testme/testme.txt
 Time zone: this machine's local time zone, read from /etc/timezone or, if that file is missing, from the offset shown by date +%z.
-Output folder: ~/i4departure/testme (create it with mode 700 if it is missing)
+Output folder: ./testme (create it with mode 700 if it is missing)
 Report file name: report.md. Replace the report of any earlier run in that folder.
 testme.txt is supplied for matching. Its presence in this list is not evidence that it was sent.
 Use only the shell tools the instructions list. Do not use Python or create script files.
@@ -306,8 +306,8 @@ Do not change the data or the report to reach a PASS.
 <p><strong>4-d. Visibility probe.</strong> Does this journal show AI visits? Makes one DNS lookup of <code>chatgpt.com</code>.</p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>Visibility probe. Use shell tools only; do not use Python or create script files. Do not use sudo. Do not print log content.
 1. Run exactly this one command, then note the time it printed: getent hosts chatgpt.com &gt; /dev/null; date -u +%FT%TZ. It does one DNS lookup of chatgpt.com. It is the only network use allowed in this probe.
-2. Create ~/i4departure/testme/work with mode 700. Export the last 5 minutes of the system journal into it: journalctl -o json --no-pager --since &quot;5 minutes ago&quot;.
-3. Using the hostname matching rules built from ~/i4departure/destinations.txt (SKILL.md, Before you start, Watchlist check), count the records that name chatgpt.com. Print only the count and the names of the programs that wrote them.
+2. Create ./testme/work with mode 700. Export the last 5 minutes of the system journal into it: journalctl -o json --no-pager --since &quot;5 minutes ago&quot;.
+3. Using the hostname matching rules built from ./destinations.txt (SKILL.md, Before you start, Watchlist check), count the records that name chatgpt.com. Print only the count and the names of the programs that wrote them.
 4. State VISIBLE if at least one record names chatgpt.com. Otherwise state NOT VISIBLE: this host's journal cannot show even a visit to a watchlist destination, so add DNS, proxy or endpoint logs as sources in Step 3.
 5. Delete the work folder before the run ends.
 </code></pre></div>
