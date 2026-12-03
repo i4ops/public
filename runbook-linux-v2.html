@@ -230,11 +230,7 @@ Keep chat output short: no command listings or running commentary. After Step 3-
 Event table wording: in rows with no attached file, use event type "text, no attachment" and file name "no attachment", with file type "n/a". Where the logs show text sent with no file, give file or data size "n/a". Where the logs cannot show whether text or a file was sent (including Activity only rows), add "*" to the event type and file name, give size "n/a", and put this note above the table: "*Display label only. The logs cannot show whether text was typed or a file was attached." In rows where a file was sent, use event type "with attachment" and keep the file name, type and size.
 Event table columns: time, user, event type, file name, file type, file or data size, destination. Leave out the Sensitivity and Basis columns, in place of what SKILL.md lists.
 Completion message:
-- When Step 3-b completes, show this block after the verdict and just before the call to action, which stays last. Fill in the values:
-&quot;**Run reports is finished.**
-Your report: &lt;full path of report.md&gt; (&lt;size in bytes&gt; bytes, SHA-256 &lt;hash&gt;)
-To read it, open that file, or type in this chat: ! cat ./report/report.md&quot;
-- If the run stopped early, do not show that block or the call to action. End with: &quot;Run reports did not finish. Stopped at Step &lt;3-a or 3-b&gt;: &lt;reason&gt;. Any files in ./report/ are not a completed result of this run.&quot;
+- As the report run completes, say &quot;Run reports is finished&quot; and give the full path of report.md, just before the call to action.
 </code></pre></div>
 <p>When the run finishes, the chat shows <strong>Run reports is finished</strong> with the full path to your report, <code>./report/report.md</code>. Other result files are in <code>./report/</code>. Each run replaces them. Read <a href="#reports-security">4</a> before sharing.</p>
 <p>Optional tests: see <a href="#testme">Optional: Testme</a>.</p>
