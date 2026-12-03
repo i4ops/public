@@ -120,9 +120,10 @@ else
   &quot;enableArtifact&quot;: false,
   &quot;enabledPlugins&quot;: {
     &quot;context7@claude-plugins-official&quot;: false,
-    &quot;cc-plugin-telemetry@builtin&quot;: false
+    &quot;cc-plugin-telemetry@builtin&quot;: false,
+    &quot;duckdb-skills@claude-plugins-official&quot;: false
   },
-  &quot;permissions&quot;: { &quot;deny&quot;: [&quot;mcp__plugin_claude-platform_docs&quot;, &quot;mcp__plugin_context7_context7&quot;, &quot;SendMessage&quot;, &quot;WebSearch&quot;, &quot;WebFetch&quot;] },
+  &quot;permissions&quot;: { &quot;deny&quot;: [&quot;mcp__plugin_claude-platform_docs&quot;, &quot;mcp__plugin_context7_context7&quot;, &quot;SendMessage&quot;, &quot;WebSearch&quot;, &quot;WebFetch&quot;, &quot;RemoteTrigger&quot;] },
   &quot;hooks&quot;: {
     &quot;SessionStart&quot;: [ { &quot;hooks&quot;: [ { &quot;type&quot;: &quot;command&quot;,
       &quot;command&quot;: &quot;find \&quot;$HOME/.claude\&quot; \&quot;$HOME/.agents\&quot; ! -type l -perm /022 -exec chmod go-w {} + 2&gt;/dev/null; true&quot; } ] } ]
@@ -212,7 +213,8 @@ cat fakedata-send.txt
 Final message:
 - If Part 1 completed, your whole answer is these lines and nothing else, one line each:
 Setup: PASS or FAIL
-Security check: PASS or FAIL, with each failed item's name and scope (host, Claude Code configuration or runbook)
+Security check: PASS or FAIL
+For each failed item only, one line directly under the Security check line: FAILED item name | scope: host, Claude Code configuration or runbook | evidence | risk | fix | who must act
 Test send: ATTEMPTED with the HTTP status, or NOT SENT with a reason of 15 words at most
 Details: &lt;full path of the saved result file&gt;
 &quot;This system is now setup, next copy/paste &#x27;Runbook: Reports&#x27; on the webpage, into this chat.&quot;
