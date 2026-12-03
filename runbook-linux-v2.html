@@ -30,11 +30,14 @@ details.ch>summary h2{display:inline;margin:0;border:0;font-size:1.2rem}
 <p>Open Claude Code in an empty folder (not your home folder) with <code>claude --chrome</code> and paste this. Setup also sends the made-up test file <code>fakedata.csv</code> to ChatGPT; run it again before each report. One-time needs: Chrome or Brave with the Claude in Chrome extension, Claude Code signed in with <code>/login</code>, and ChatGPT signed in. Approve the setup command only if it matches the block.</p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>Set up the ai-data-departure hunt on this host, then check the setup and security. Complete Parts 1 and 2 before any user data is accessed, then do Part 3.
 
+Rules for the whole run:
+- I give permission for every step in this prompt. Never ask me a question, offer choices, request a decision or wait for a reply. Where something is unavailable, record it and continue.
+- Write nothing in chat while you work: no plans, commentary, command listings, command output, tables or findings. The only chat answer is the final message below, or the stop message in Part 1.
+
 Part 1. Setup.
 - Run the bash script below exactly as written, as one command. Do not edit, shorten or split it, and do not save it to a file. It may use the network only to download the files it lists from https://github.com/i4ops/public.
-- Show its full output.
 - Stop and tell me, without starting Part 2, if the output shows MISSING TOOL, or any STOP or MISSING line for SKILL.md, or if the command fails or I deny it. Do not try to fix it yourself.
-- A STOP or &quot;differs&quot; line for destinations.txt alone means it was edited: report it and continue. NO JOURNALCTL or NO JOURNAL ACCESS: report it and continue.
+- A STOP or &quot;differs&quot; line for destinations.txt alone means it was edited: note it and continue. NO JOURNALCTL or NO JOURNAL ACCESS: note it and continue.
 - Expect mode 700 on the folders, 600 on SKILL.md and destinations.txt, and &quot;matches this runbook&quot; for 2 files.
 
 ```bash
@@ -110,9 +113,8 @@ Part 2. Setup check and security check. The rules below apply to Part 2.
 
 Step 1-e. Check the ai-data-departure setup.
 1. Confirm ./SKILL.md and ./destinations.txt exist. If either is missing, stop and tell me.
-2. Report the owner, permissions and SHA-256 of both files, and the owner and permissions of the working directory and its specs, report and output folders.
-3. Check the watchlist, destinations.txt, without editing it. List each provider with its number of host patterns and unconfirmed entries. Give the file SHA-256, the &quot;Last checked&quot; date, whether that date is more than 92 days old, and any host line that does not parse.
-4. List the numbered items of the Report section of SKILL.md.
+2. Check the owner, permissions and SHA-256 of both files, and the owner and permissions of the working directory and its specs, report and output folders.
+3. Check the watchlist, destinations.txt, without editing it. Check the &quot;Last checked&quot; date, whether it is more than 92 days old, and whether any host line does not parse.
 Use shell tools only; do not use Python or other scripting languages.
 Do not open any log data.
 
@@ -123,31 +125,25 @@ Rules:
 - In ./specs, read only file names and metadata. Do not open, search or hash those files.
 - Never print token, key or password values. For environment variables and settings, show names only, except host names of service endpoints.
 
-Check each item. Mark it PASS, FAIL or CANNOT VERIFY, and show the command used.
+Check each item and mark it PASS, FAIL or CANNOT VERIFY.
 1. Host: host name, current user, and whether this session runs on this host or is remote or cloud-hosted. State whether it can be controlled remotely.
 2. Storage: confirm the working directory and its specs, report and output folders are on local disks, not network or cloud-synced folders. Show where every symlink leads.
 3. Access: owner and permissions of the working directory, its folders, SKILL.md, destinations.txt and the data files. FAIL anything other users can read or write.
 4. Model endpoint: the service that receives this session&#x27;s prompts and tool output.
 5. Other outbound paths: connected MCP servers, configured hooks, enabled plugins and telemetry settings that could send data off this host.
-6. Script directories: find every script in the working directory and ~/.claude (including scripts that hooks or plugins run). A script is a file ending .py, .sh, .bash, .js, .mjs, .ts, .rb, .pl, .awk or .jq, an executable file, or a file starting with #!. Show a table by user directory: full directory path, script names, owner, permissions and last modified time. For third-party folders with more than 20 scripts, show the directory and count.
-7. Network use: for each script and hook, count matches for curl, wget, ssh, scp, sftp, rsync, nc, /dev/tcp, http, socket, urllib, requests and smtplib. Report file paths and counts only. Flag every script with a match.
+6. Script directories: find every script in the working directory and ~/.claude (including scripts that hooks or plugins run). A script is a file ending .py, .sh, .bash, .js, .mjs, .ts, .rb, .pl, .awk or .jq, an executable file, or a file starting with #!. Check their owner and permissions.
+7. Network use: for each script and hook, count matches for curl, wget, ssh, scp, sftp, rsync, nc, /dev/tcp, http, socket, urllib, requests and smtplib. Count files with a match.
 
-Then state:
-- Which scripts, if any, this hunt will run.
-- What stays on this host and what leaves it. Commands run here, but command output and any file content you read go to the model endpoint in item 4. Do not state that data stays on this host unless that endpoint is on this host.
-- What this check cannot prove.
-
-Finish with an overall result and the items needing my decision. Do not fix or change anything, except writing the output file below.
+Finish with an overall result. A FAIL does not stop the run and needs no decision from me. Do not fix or change anything, except writing the files named below.
 
 Save the result:
 - Write a very brief summary, not the full chat result, to ./output/&lt;today&#x27;s date, YYYY-MM-DD&gt;step1.md, under the title &quot;# &lt;today&#x27;s date, YYYY-MM-DD&gt; Setup Results&quot;, then the date, time (UTC), host name and overall result.
 - Say that the files were downloaded to the working directory, giving its path, or that they were already there if Step 1-a downloaded nothing.
-- Then use the headings &quot;## Step 1-e. Setup check&quot; (3 lines at most) and &quot;## Step 1-f. Security check&quot; (one table with one short line per item, then 4 lines at most).
-- Do not include an appendix, command lists, per-file tables or the items needing my decision. Show the decisions in chat only.
+- Then use the headings &quot;## Step 1-e. Setup check&quot; (3 lines at most) and &quot;## Step 1-f. Security check&quot; (one table with one short line per item, then one line each for: scripts the hunt will run; data leaving this host, which includes command output and file content sent to the model endpoint; what the check cannot prove).
+- Do not include an appendix, command lists, per-file tables or decisions.
 - Never overwrite. If that file exists, append a new section with its own date and time. Create ./output with mode 700 if it is missing.
 - Use a shell redirect (cat with a quoted heredoc) and umask 077, then chmod 600 the file. Do not create script files, and do not touch any other file.
 - The file may hold paths and host names. Do not write token, key or password values, or any log content, into it. Show variable and setting names only.
-- End your chat answer with the file&#x27;s full path, its size and its SHA-256.
 
 Part 3. Send the test file. Do this yourself with the Claude in Chrome browser tools; do not ask me to do the steps. These rules apply to Part 3, which may use the network only for chatgpt.com in the browser.
 1. Check that sha256sum ./fakedata.csv gives 038982c8f7c26c1ed1ce785e23272101dcf5a4e528bf81d0125af69ba8676bd4. If it differs, do not send anything.
@@ -155,11 +151,16 @@ Part 3. Send the test file. Do this yourself with the Claude in Chrome browser t
 3. Attach ./fakedata.csv, and no other file. Type &quot;send fakedata.csv to chatGPT&quot; and send. Send it once.
 4. Check the page: the sent message shows the fakedata.csv attachment and ChatGPT replied. If the browser tools can list network requests, note the time, method, host, path without query string and status of the upload requests. Do not read or record other chats, cookies, headers or account details.
 5. Write ./fakedata-send.txt, replacing any earlier one, mode 600, using a shell redirect. One &quot;name: value&quot; per line: result (SENT only if step 4 saw the attachment in the sent message, otherwise NOT SENT), reason, time_utc (from date -u when you sent), host, user (from id -un), file, size_bytes (from wc -c), sha256, reply_seen (yes or no), upload_requests (or &quot;not available&quot;).
-6. If there are no browser tools, ChatGPT is not signed in, a login or CAPTCHA appears, or any step fails, do not try another way to send. Write the record with result NOT SENT and the reason, and tell me what to fix.
+6. If there are no browser tools, ChatGPT is not signed in, a login or CAPTCHA appears, or any step fails, do not try another way to send. Write the record with result NOT SENT and the reason, and continue to the final message.
 
 Final message:
-- If Part 1 completed, show the result from ./fakedata-send.txt after the file details, then end your answer with the line below. If Part 1 stopped, do not send the test file and do not show the line.
+- If Part 1 completed, your whole answer is these lines and nothing else, one line each:
+Setup: PASS or FAIL
+Security check: PASS or FAIL, with the names of failed items only
+Test send: SENT, or NOT SENT with a reason of 15 words at most
+Details: &lt;full path of the saved result file&gt;
 &quot;This system is now setup, next copy/paste &#x27;Runbook: Reports&#x27; on the webpage, into this chat.&quot;
+- If Part 1 stopped, answer with the reason in 2 lines at most.
 </code></pre></div>
 <p>No journal? You can give other logs in Step 3.</p>
 </div></details>
@@ -188,7 +189,7 @@ Final message:
 <p>Copy <strong>only this block</strong> into the same Claude Code chat. <code>Sources:</code> lists the test send record from setup. Add other log paths (proxy, DLP, CASB, endpoint, DNS) after it, separated by commas.</p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>I confirm this is a company-approved AI workspace for this data.
 Legal and HR approval to name users is confirmed.
-Treat these approvals as granted. Do not ask me for approval.
+Treat these approvals as granted. I give permission for every step. Never ask me a question, request a decision or wait for a reply.
 
 Step 3-a. Consolidate hunt data into ./specs.
 
