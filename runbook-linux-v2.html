@@ -99,6 +99,40 @@ fi
 chmod 600 fakedata.csv
 ls -ld . specs report output fakedata.csv
 )
+# Step 1-c2. Remove group and world write, and add settings for this folder
+(
+umask 077
+dirs=()
+for d in &quot;$HOME/.claude&quot; &quot;$HOME/.agents&quot;; do [ -d &quot;$d&quot; ] &amp;&amp; dirs+=(&quot;$d&quot;); done
+if [ &quot;${#dirs[@]}&quot; -gt 0 ]; then
+  find &quot;${dirs[@]}&quot; ! -type l -perm /022 -printf &#x27;%m %p\n&#x27; &gt; &quot;output/modes-before-$(date -u +%FT%H%M%SZ).txt&quot;
+  find &quot;${dirs[@]}&quot; ! -type l -perm /022 -exec chmod go-w {} +
+  echo &quot;Group or world writable after fix: $(find &quot;${dirs[@]}&quot; ! -type l -perm /022 | wc -l)&quot;
+fi
+mkdir -p .claude &amp;&amp; chmod 700 .claude
+if [ -e .claude/settings.json ]; then echo &quot;.claude/settings.json already exists, not changed&quot;
+else
+  cat &gt; .claude/settings.json &lt;&lt;&#x27;EOF&#x27;
+{
+  &quot;env&quot;: { &quot;CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC&quot;: &quot;1&quot; },
+  &quot;disableClaudeAiConnectors&quot;: true,
+  &quot;disableRemoteControl&quot;: true,
+  &quot;enableArtifact&quot;: false,
+  &quot;enabledPlugins&quot;: {
+    &quot;context7@claude-plugins-official&quot;: false,
+    &quot;cc-plugin-telemetry@builtin&quot;: false
+  },
+  &quot;permissions&quot;: { &quot;deny&quot;: [&quot;mcp__plugin_claude-platform_docs&quot;, &quot;mcp__plugin_context7_context7&quot;, &quot;SendMessage&quot;, &quot;WebSearch&quot;, &quot;WebFetch&quot;] },
+  &quot;hooks&quot;: {
+    &quot;SessionStart&quot;: [ { &quot;hooks&quot;: [ { &quot;type&quot;: &quot;command&quot;,
+      &quot;command&quot;: &quot;find \&quot;$HOME/.claude\&quot; \&quot;$HOME/.agents\&quot; ! -type l -perm /022 -exec chmod go-w {} + 2&gt;/dev/null; true&quot; } ] } ]
+  }
+}
+EOF
+  chmod 600 .claude/settings.json
+  echo &quot;Created .claude/settings.json (applies from the next session in this folder)&quot;
+fi
+)
 # Step 1-d. Check the setup
 (
 sha256sum -c 2&gt;&amp;1 &lt;&lt;&#x27;EOF&#x27; | sed &#x27;s/: OK$/: matches this runbook/; s/: FAILED open or read$/: MISSING (run Step 1-a again)/; s/: FAILED$/: differs from this runbook (edited, or another version)/&#x27;
@@ -130,16 +164,18 @@ Check each item and mark it PASS, FAIL or CANNOT VERIFY.
 2. Storage: confirm the working directory and its specs, report and output folders are on local disks, not network or cloud-synced folders. Show where every symlink leads.
 3. Access: owner and permissions of the working directory, its folders, SKILL.md, destinations.txt and the data files. FAIL anything other users can read or write.
 4. Model endpoint: the service that receives this session&#x27;s prompts and tool output.
-5. Other outbound paths: connected MCP servers, configured hooks, enabled plugins and telemetry settings that could send data off this host.
-6. Script directories: find every script in the working directory and ~/.claude (including scripts that hooks or plugins run). A script is a file ending .py, .sh, .bash, .js, .mjs, .ts, .rb, .pl, .awk or .jq, an executable file, or a file starting with #!. Check their owner and permissions.
+5. Other outbound paths: connected MCP servers, configured hooks, enabled plugins, telemetry settings and terminal or session recorders that could send data off this host. FAIL if any path other than the model endpoint is enabled in this session. The permission hook that Step 1-c2 writes is expected, if unchanged. A recorder whose onward transfer cannot be checked is CANNOT VERIFY: name it and say its owner must confirm it. Settings created during this session apply only after a restart: if that is why the item fails, say so.
+6. Script directories: find every script in the working directory and ~/.claude (including scripts that hooks or plugins run). A script is a file ending .py, .sh, .bash, .js, .mjs, .ts, .rb, .pl, .awk or .jq, an executable file, or a file starting with #!. Check their owner and permissions. FAIL if a script is owned by another non-root user, or another user can actually modify it, counting parent folder permissions and group members. Loose modes that parent folders block are a warning, not a FAIL.
 7. Network use: for each script and hook, count matches for curl, wget, ssh, scp, sftp, rsync, nc, /dev/tcp, http, socket, urllib, requests and smtplib. Count files with a match.
+
+For each FAIL, state its scope (host, Claude Code configuration or runbook), evidence, risk, fix and who must act. A FAIL means that item missed its criterion; do not describe the whole system or the runbook as insecure unless the evidence shows it.
 
 Finish with an overall result. A FAIL does not stop the run and needs no decision from me. Do not fix or change anything, except writing the files named below.
 
 Save the result:
 - Write a very brief summary, not the full chat result, to ./output/&lt;today&#x27;s date, YYYY-MM-DD&gt;step1.md, under the title &quot;# &lt;today&#x27;s date, YYYY-MM-DD&gt; Setup Results&quot;, then the date, time (UTC), host name and overall result.
 - Say that the files were downloaded to the working directory, giving its path, or that they were already there if Step 1-a downloaded nothing.
-- Then use the headings &quot;## Step 1-e. Setup check&quot; (3 lines at most) and &quot;## Step 1-f. Security check&quot; (one table with one short line per item, then one line each for: scripts the hunt will run; data leaving this host, which includes command output and file content sent to the model endpoint; what the check cannot prove).
+- Then use the headings &quot;## Step 1-e. Setup check&quot; (3 lines at most) and &quot;## Step 1-f. Security check&quot; (one table with one short line per item, then one line per FAIL giving its scope, evidence, risk, fix and who must act, then one line each for: scripts the hunt will run; data leaving this host, which includes command output and file content sent to the model endpoint; what the check cannot prove).
 - Do not include an appendix, command lists, per-file tables or decisions.
 - Never overwrite. If that file exists, append a new section with its own date and time. Create ./output with mode 700 if it is missing.
 - Use a shell redirect (cat with a quoted heredoc) and umask 077, then chmod 600 the file. Do not create script files, and do not touch any other file.
@@ -176,7 +212,7 @@ cat fakedata-send.txt
 Final message:
 - If Part 1 completed, your whole answer is these lines and nothing else, one line each:
 Setup: PASS or FAIL
-Security check: PASS or FAIL, with the names of failed items only
+Security check: PASS or FAIL, with each failed item's name and scope (host, Claude Code configuration or runbook)
 Test send: ATTEMPTED with the HTTP status, or NOT SENT with a reason of 15 words at most
 Details: &lt;full path of the saved result file&gt;
 &quot;This system is now setup, next copy/paste &#x27;Runbook: Reports&#x27; on the webpage, into this chat.&quot;
