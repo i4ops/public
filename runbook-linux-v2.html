@@ -56,7 +56,7 @@ while read -r want f; do
   if [ &quot;$(sha256sum &quot;$f.new&quot; | cut -d&#x27; &#x27; -f1)&quot; = &quot;$want&quot; ]; then mv &quot;$f.new&quot; &quot;$f&quot; &amp;&amp; echo &quot;Downloaded $f&quot;
   else rm -f &quot;$f.new&quot;; echo &quot;STOP: $f from GitHub does not match the SHA-256 in this runbook. Nothing was installed.&quot;; fi
 done &lt;&lt;&#x27;EOF&#x27;
-182f8d39bb395ed5e394c3150fc1c954016cc0100f63047d7d8098de16b31ec4  SKILL.md
+dc9d4fa4cd162daac50574da0efac3f55b333544098b6fb055c073ea55c684c1  SKILL.md
 fbdd315f7969908fa0c9c4dfec604f0ae604b2a67d9c90d532b009b0b3080437  destinations.txt
 EOF
 )
@@ -137,7 +137,7 @@ fi
 # Step 1-d. Check the setup
 (
 sha256sum -c 2&gt;&amp;1 &lt;&lt;&#x27;EOF&#x27; | sed &#x27;s/: OK$/: matches this runbook/; s/: FAILED open or read$/: MISSING (run Step 1-a again)/; s/: FAILED$/: differs from this runbook (edited, or another version)/&#x27;
-182f8d39bb395ed5e394c3150fc1c954016cc0100f63047d7d8098de16b31ec4  SKILL.md
+dc9d4fa4cd162daac50574da0efac3f55b333544098b6fb055c073ea55c684c1  SKILL.md
 fbdd315f7969908fa0c9c4dfec604f0ae604b2a67d9c90d532b009b0b3080437  destinations.txt
 EOF
 stat -c &#x27;%a %n&#x27; . SKILL.md destinations.txt fakedata.csv specs report output
