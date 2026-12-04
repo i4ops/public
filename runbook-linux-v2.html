@@ -228,7 +228,7 @@ Details: &lt;full path of the saved result file&gt;
 <li><strong>Data leaves this host:</strong> command output, and any file Claude reads, go to the Claude model service (the security check shows where). Use only data you may send there.</li>
 <li>No sudo, software installs, Python or script files. Claude writes the commands, so your review is the safeguard.</li>
 <li>Setup downloads from <a href="https://github.com/i4ops/public">github.com/i4ops/public</a> and rejects any file with a wrong SHA-256. It never overwrites downloaded files or exports logs. You can read the files first.</li>
-<li>Everything is created in the folder where you open Claude Code (the working directory, set to mode 700). No change to <code>~/.claude</code>.</li>
+<li>Everything is created in the folder where you open Claude Code (the working directory, set to mode 700). Setup also removes group and world write permission from files in <code>~/.claude</code> and <code>~/.agents</code>, and records the earlier modes in <code>output/</code>. A hook it adds for this folder removes that permission again at each session start.</li>
 </ul>
 <table>
 <tr><th>Item</th><th>Contents</th></tr>

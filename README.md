@@ -10,8 +10,8 @@ No code runs on your system. The runbook is a set of shell blocks you paste into
 | ---- | ---------- |
 | [`runbook-linux.md`](runbook-linux.md) | The runbook (Markdown). Two sections: Setup and Run-report |
 | [`runbook-linux.html`](https://i4ops.github.io/public/runbook-linux.html) | The same runbook as one HTML page, with Copy buttons on the code blocks |
-| [`runbook-mac.md`](runbook-mac.md), [`runbook-mac.html`](https://i4ops.github.io/public/runbook-mac.html) | The same runbook adapted for macOS (not yet tested on a Mac). It uses the same `SKILL.md`, `destinations.txt` and fixtures |
-| [`runbook-pc.md`](runbook-pc.md), [`runbook-pc.html`](https://i4ops.github.io/public/runbook-pc.html) | The same runbook adapted for Windows (Git Bash plus PowerShell for the event-log export; not yet tested on a PC) |
+| [`runbook-mac.md`](runbook-mac.md), [`runbook-mac.html`](https://i4ops.github.io/public/runbook-mac.html) | The macOS runbook, adapted from `runbook-linux-v2.html` (not yet tested on a Mac). It uses the same `SKILL.md` and `destinations.txt` |
+| [`runbook-pc.md`](runbook-pc.md), [`runbook-pc.html`](https://i4ops.github.io/public/runbook-pc.html) | The Windows runbook, adapted from `runbook-linux-v2.html` (Git Bash plus PowerShell for the event-log export; not yet tested on a PC) |
 | `SKILL.md` | The hunt steps and report format that Claude follows |
 | `destinations.txt` | The watchlist of AI providers and their hosts. Last checked 2026-11-26 |
 | `fixtures/` | Nine synthetic HAR files and `expected.csv` for the Step 4-a detector self-test. Fabricated test data, not real captures |

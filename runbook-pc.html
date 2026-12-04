@@ -12,173 +12,53 @@ code{background:var(--code);padding:.1rem .3rem;border-radius:3px;font-size:.9em
 .cb pre code{background:none;padding:0;font-size:.85rem;white-space:pre}
 .copy{position:absolute;top:.4rem;right:.4rem;z-index:1;font:inherit;font-size:.8rem;padding:.2rem .6rem;border:1px solid var(--bd);border-radius:4px;background:var(--bg);color:var(--fg);cursor:pointer}
 blockquote{margin:1rem 0;padding:.1rem 1rem;border-left:4px solid var(--bd);color:var(--mut)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);padding:.6rem 0;display:flex;gap:.5rem}
+.bar button{font:inherit;font-size:.9rem;padding:.3rem .8rem;border:1px solid var(--bd);border-radius:6px;background:var(--code);color:var(--fg);cursor:pointer}
+details.ch{border:1px solid var(--bd);border-radius:8px;margin:.75rem 0;padding:0 1rem;scroll-margin-top:4rem}
+details.ch>summary{cursor:pointer;padding:.75rem 0}
+details.ch>summary h2{display:inline;margin:0;border:0;font-size:1.2rem}
+@media print{.bar,.copy{display:none}.cb pre{max-height:none}.cb pre code{white-space:pre-wrap}}
 </style></head><body>
-<h1 id="is-your-data-secure-with-ai-are-you-sure-i4opsai">Is your data secure with AI? Are you sure? -- i4ops.ai</h1>
-<p>Version 1, 2026-12-02. Windows 10 and 11 only. Not yet tested on a PC.</p>
-<p><strong>Why this matters.</strong> Frontier AI (ChatGPT, Claude, Copilot, Gemini etc) trains on your sensitive business data, sacrificing your unique ability to create customer value. This diagnostic tool gives an objective look at a single system without security intrusions. Don't take my word for it: Satya Nadella brief clip - https://www.youtube.com/watch?v=ATZ7B7e92iA</p>
-<p>In the likely event you find your data is escaping, consider i4 Zero Exfil to secure your data, and bring the AI to your data.
-i4ops.ai uniquely, provably, affordably protects your sensitive business data including valid users and AI agents; while still allowing low friction AI innovation.</p>
-<p><strong>This is a runbook of AI skills/prompts. No code runs on your system.</strong></p>
-<p>Follow the steps of this runbook. It generates a report showing communications from a single system (typically sensitive data) to Frontier AI(s). You need this runbook plus two plain-text files in https://github.com/i4ops/public, <code>SKILL.md</code> and <code>destinations.txt</code>. Step 1 downloads them.</p>
-<p>This runbook has two sections: <strong>Setup</strong> (once per machine) and <strong>Run-report</strong> (each time you want a report).</p>
-<table>
-<thead>
-<tr>
-<th>Event type</th>
-<th>File name</th>
-<th>File type</th>
-<th>File size</th>
-<th>Destination</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Attachment</td>
-<td>testme.txt</td>
-<td>text</td>
-<td>1,572,864 bytes (declared size)</td>
-<td>ChatGPT</td>
-</tr>
-</tbody>
-</table>
-<p>That is the kind of row the report's event table shows. Step 4 produces this one as a test.</p>
-<h2 id="setup">Setup</h2>
-<p>Check the system, install the hunt files, then check the setup and security. Do this once per machine.</p>
-<h3 id="what-you-need">What you need</h3>
-<table>
-<thead>
-<tr>
-<th>Need</th>
-<th>Why</th>
-<th>Checked in</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>A Windows 10 or 11 PC with <a href="https://gitforwindows.org">Git for Windows</a> (Git Bash)</td>
-<td>Everything runs on this one PC. Paste every terminal block into Git Bash, not PowerShell or Command Prompt. Claude Code on Windows also needs Git Bash</td>
-<td></td>
-</tr>
-<tr>
-<td>Claude Code, installed and signed in</td>
-<td>Runs the steps</td>
-<td>Step 1</td>
-</tr>
-<tr>
-<td>These tools: jq grep awk sed sort uniq cut tr wc head tail paste join comm split xargs find ls stat date hostname sha256sum openssl uuidgen printf cat mkdir cp mv rm chmod zcat tar unzip</td>
-<td>The hunt is allowed to use only these tools</td>
-<td>Step 1</td>
-</tr>
-<tr>
-<td><code>curl</code></td>
-<td>Step 1 only: downloads the hunt files and the test fixtures. The hunt never uses the network. Step 4-d does one DNS lookup</td>
-<td>Step 1</td>
-</tr>
-<tr>
-<td><code>powershell.exe</code> (built in) and the DNS Client event log turned on</td>
-<td>The default log source in Step 3. PowerShell exports the log and does nothing else. The log is off by default; without it, supply other logs</td>
-<td>Step 1</td>
-</tr>
-<tr>
-<td>Proxy, DLP, CASB, endpoint or DNS exports (best)</td>
-<td>A host journal alone rarely records uploads</td>
-<td>Step 3</td>
-</tr>
-<tr>
-<td>Chrome, Edge or Brave, and a ChatGPT account</td>
-<td>The optional live test (Steps 4-b and 4-c) only</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<p>The runbook never installs software and never uses sudo. If Step 1 lists a missing tool, install it yourself. For <code>jq</code>, run <code>winget install jqlang.jq</code> in PowerShell, then open a new Git Bash window. <code>unzip</code> and <code>uuidgen</code> may not come with Git for Windows; if Step 1-b lists them, install them through MSYS2 (<code>pacman -S unzip util-linux</code>) or another source, or stop.</p>
-<h3 id="what-setup-creates">What Setup creates</h3>
-<table>
-<thead>
-<tr>
-<th>Path</th>
-<th>Created in</th>
-<th>What it is</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>~/i4departure/</code></td>
-<td>Step 1</td>
-<td>Working folder, mode 700</td>
-</tr>
-<tr>
-<td><code>~/i4departure/SKILL.md</code></td>
-<td>Step 1, downloaded</td>
-<td>The hunt steps and report format. Claude follows it in Steps 3 and 4</td>
-</tr>
-<tr>
-<td><code>~/i4departure/destinations.txt</code></td>
-<td>Step 1, downloaded</td>
-<td>The watchlist of AI providers and their hosts</td>
-</tr>
-<tr>
-<td><code>~/i4departure/specs/</code></td>
-<td>Step 1</td>
-<td>Data folder. Step 3 adds your logs and <code>manifest.csv</code></td>
-</tr>
-<tr>
-<td><code>~/i4departure/report/</code></td>
-<td>Step 1</td>
-<td>Step 3 writes <code>report.md</code>, <code>findings.csv</code> and <code>identity-key.csv</code> here</td>
-</tr>
-<tr>
-<td><code>~/i4departure/testme/</code></td>
-<td>Step 1</td>
-<td>Step 4 test files and self-test results</td>
-</tr>
-<tr>
-<td><code>~/i4departure/fixtures/</code></td>
-<td>Step 1, downloaded</td>
-<td>Nine synthetic HAR files and <code>expected.csv</code> for the Step 4-a self-test</td>
-</tr>
-<tr>
-<td><code>~/i4departure/output/</code></td>
-<td>Step 1</td>
-<td>Step 2 writes its results to <code>output/&lt;date&gt;step1.md</code></td>
-</tr>
-</tbody>
-</table>
-<p>Nothing else is created: no symlink, no change to <code>~/.claude</code> and no installed software. <code>SKILL.md</code> and <code>destinations.txt</code> are plain text. Read them at https://github.com/i4ops/public before you download them.</p>
-<h3 id="security-rules">Security rules</h3>
-<p>You review and edit human-readable AI prompts, then copy and paste them into Claude Code. Commands run on this one system only: no Python, no other scripting runtimes and no script files. Claude still writes the commands, so these rules depend on your review of each permission request.</p>
-<p>Commands run here, but their output, and any file content Claude reads, go to the Claude model service. Run this only on data you are allowed to send there. Step 2 shows where that service is.</p>
-<h3 id="step-1-set-up-this-system-terminal">Step 1. Set up this system (terminal)</h3>
-<p>Paste this one block into a terminal. It is the only block that does not go into Claude Code. It downloads <code>SKILL.md</code>, <code>destinations.txt</code> and the test fixtures from https://github.com/i4ops/public into <code>~/i4departure/</code>, refusing any file whose SHA-256 differs from the hash in this runbook (Step 1-a). Then it checks the tools and the journal (Step 1-b), creates the folders in the table above (Step 1-c), and checks all the files again (Step 1-d). It does not touch your logs. Download the files yourself and read them first if you wish; the block never overwrites a file that already exists.</p>
-<p>The block runs in subshells, so a failed check prints a message and does not close your terminal. If a message says MISSING, NO JOURNAL ACCESS or STOP, fix that and run the block again.</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code># Step 1-a. Download SKILL.md, destinations.txt and the test fixtures
+<h1>Is your data secure with AI? Are you sure? -- i4ops.ai</h1>
+<p>Version 2, 2026-12-04. Windows 10 and 11 only. Not yet tested on a PC.</p>
+<p>ChatGPT, Claude, Copilot, Gemini etc, ALL train on your sensitive business data. This runbook reports what one system sends to AI services. Satya Nadella clip: <a href="https://www.youtube.com/watch?v=ATZ7B7e92iA">youtube.com/watch?v=ATZ7B7e92iA</a></p>
+<p>Data escaping? i4 Zero Exfil from i4ops.ai secures it and brings the AI to your data.</p>
+<p><strong>AI prompts only: no scripts to install.</strong> You paste them, and review each command Claude asks to run.</p>
+<div class="bar"><button type="button" id="expandAll">Expand all</button><button type="button" id="collapseAll">Collapse all</button></div>
+
+<details class="ch" id="setup"><summary><h2>1. Runbook: Setup</h2></summary><div>
+<p>Install <a href="https://gitforwindows.org">Git for Windows</a> first. Open Claude Code in an empty folder (not your home folder) and paste this. Setup also uploads the made-up test file <code>fakedata.csv</code> to <code>api.openai.com</code> without an API key; run it again before each report.</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Set up the ai-data-departure hunt on this host, then check the setup and security. Complete Parts 1 and 2 before any user data is accessed, then do Part 3.
+
+Rules for the whole run:
+- I give permission for every step in this prompt. Never ask me a question, offer choices, request a decision or wait for a reply. Where something is unavailable, record it and continue.
+- Write nothing in chat while you work: no plans, commentary, command listings, command output, tables or findings. The only chat answer is the final message below, or the stop message in Part 1.
+
+Part 1. Setup.
+- Run the bash script below exactly as written, as one command. Do not edit, shorten or split it, and do not save it to a file. It may use the network only to download the files it lists from https://github.com/i4ops/public.
+- Stop and tell me, without starting Part 2, if the output shows MISSING TOOL, or any STOP or MISSING line for SKILL.md, or if the command fails or I deny it. Do not try to fix it yourself.
+- A STOP or &quot;differs&quot; line for destinations.txt alone means it was edited: note it and continue. NO POWERSHELL, DNS CLIENT LOG IS OFF or NO LOG ACCESS: note it and continue.
+- This is a Windows PC and the shell is Git Bash. Use powershell.exe only for the event-log commands shown here. Unix file modes are not enforced on Windows.
+- Expect &quot;matches this runbook&quot; for 2 files. Ignore the file modes shown.
+
+```bash
+# Step 1-a. Download SKILL.md and destinations.txt
 (
 umask 077
-command -v curl &gt;/dev/null 2&gt;&amp;1 || { echo &quot;MISSING TOOL: curl is needed to download the hunt files. Install it, or copy the files into ~/i4departure yourself.&quot;; exit 1; }
-mkdir -p ~/i4departure/fixtures &amp;&amp; cd ~/i4departure || exit 1
+command -v curl &gt;/dev/null 2&gt;&amp;1 || { echo &quot;MISSING TOOL: curl is needed to download the hunt files. Install it, or copy the files into this folder yourself.&quot;; exit 1; }
 base=https://raw.githubusercontent.com/i4ops/public/main
 while read -r want f; do
   if [ -e &quot;$f&quot; ]; then
-    if [ &quot;$(sha256sum &quot;$f&quot; | cut -d' ' -f1)&quot; = &quot;$want&quot; ]; then echo &quot;$f is already up to date&quot;
+    if [ &quot;$(sha256sum &quot;$f&quot; | cut -d&#x27; &#x27; -f1)&quot; = &quot;$want&quot; ]; then echo &quot;$f is already up to date&quot;
     else echo &quot;STOP: $f already exists and differs from this runbook. Rename or remove it, then run this block again.&quot;; fi
     continue
   fi
-  curl -fsSL --proto '=https' &quot;$base/$f&quot; -o &quot;$f.new&quot; || { rm -f &quot;$f.new&quot;; echo &quot;STOP: could not download $f&quot;; continue; }
-  if [ &quot;$(sha256sum &quot;$f.new&quot; | cut -d' ' -f1)&quot; = &quot;$want&quot; ]; then mv &quot;$f.new&quot; &quot;$f&quot; &amp;&amp; echo &quot;Downloaded $f&quot;
+  curl -fsSL --proto &#x27;=https&#x27; &quot;$base/$f&quot; -o &quot;$f.new&quot; || { rm -f &quot;$f.new&quot;; echo &quot;STOP: could not download $f&quot;; continue; }
+  if [ &quot;$(sha256sum &quot;$f.new&quot; | cut -d&#x27; &#x27; -f1)&quot; = &quot;$want&quot; ]; then mv &quot;$f.new&quot; &quot;$f&quot; &amp;&amp; echo &quot;Downloaded $f&quot;
   else rm -f &quot;$f.new&quot;; echo &quot;STOP: $f from GitHub does not match the SHA-256 in this runbook. Nothing was installed.&quot;; fi
-done &lt;&lt;'EOF'
+done &lt;&lt;&#x27;EOF&#x27;
 dc9d4fa4cd162daac50574da0efac3f55b333544098b6fb055c073ea55c684c1  SKILL.md
 fbdd315f7969908fa0c9c4dfec604f0ae604b2a67d9c90d532b009b0b3080437  destinations.txt
-1974ea5c6185975dca8aafaad6433716ad3c96b5f0fdffd8a9c409f9d8c17af1  fixtures/expected.csv
-95f9385c7d9c58d94911a77c70142eaeb563e06d149d89442f8a495a44fe3720  fixtures/f01-upload-1.5mb.har
-e1c8c47d192d93b03bf2d4800a93a6fd2432013968c0ce569d7b0fad45f7e41f  fixtures/f02-chat-no-attachment.har
-99e759d4441c3767d739c062028d90c12d3695613e70ca3993fdf78a4562dc6a  fixtures/f03-lookalike-host.har
-0bfae96e4fab98fc8a7b0a35c417c36ab2c9f8c7cd50f672ace3633657fd449b  fixtures/f04-login-presence-only.har
-47c538f8c3b742a3eb3616c96b72ef616388b05f6271a54685f229bee17dcda2  fixtures/f05-small-upload-21b.har
-3408499aae81fac3e5efee4769f5c508d934ed063a93aa20f25cf237212ebc1c  fixtures/f06-large-upload-xlsx.har
-f5029e890ff4c9578b7f58b02f989425bdd0c27eb67b1535711f17a33296556a  fixtures/f07-workspace-header.har
-212b327e0796332daf902d74168906e704250de52259a8e04021549461e8e204  fixtures/f08-malformed.har
-b12d2f24f966958b7602e1901b9918a9e355429f42f56ace5dd7b2f895441eab  fixtures/f09-contains-cookie.har
 EOF
 )
 
@@ -192,335 +72,272 @@ if [ -z &quot;$missing&quot; ]; then
   echo &quot;OK: all required tools are installed&quot;
 else
   echo &quot;MISSING TOOLS:$missing&quot;
-  echo &quot;Install them, then open a new Git Bash window and run this block again. For jq, run: winget install jqlang.jq (in PowerShell). Do not go on until nothing is missing.&quot;
+  echo &quot;Install them, then run this block again. For jq, run: winget install jqlang.jq (in PowerShell). Do not go on until nothing is missing.&quot;
 fi
 if ! command -v powershell.exe &gt;/dev/null 2&gt;&amp;1; then
-  echo &quot;NO POWERSHELL: powershell.exe is not on this PC's path. Step 3 cannot export the event log; list other log files on its Sources: line.&quot;
+  echo &quot;NO POWERSHELL: powershell.exe is not on this PC&#x27;s path. Step 3 cannot export the event log; list other log files on its Sources: line.&quot;
 else
-  s=$(powershell.exe -NoProfile -Command &quot;(Get-WinEvent -ListLog 'Microsoft-Windows-DNS-Client/Operational').IsEnabled&quot; 2&gt;/dev/null | tr -d '\r')
+  s=$(powershell.exe -NoProfile -Command &quot;(Get-WinEvent -ListLog &#x27;Microsoft-Windows-DNS-Client/Operational&#x27;).IsEnabled&quot; 2&gt;/dev/null | tr -d &#x27;\r&#x27;)
   case &quot;$s&quot; in
     True) echo &quot;OK: the DNS Client event log is on&quot; ;;
-    False) echo &quot;DNS CLIENT LOG IS OFF: Windows is not recording DNS lookups, so Step 3 would have no host names. Turning it on needs an administrator, and this runbook never does it. List other log files on Step 3's Sources: line.&quot; ;;
-    *) echo &quot;NO LOG ACCESS: could not read the DNS Client event log. List other log files on Step 3's Sources: line.&quot; ;;
+    False) echo &quot;DNS CLIENT LOG IS OFF: Windows is not recording DNS lookups. Turning it on needs an administrator, and this runbook never does it. List other log files on Step 3&#x27;s Sources: line.&quot; ;;
+    *) echo &quot;NO LOG ACCESS: could not read the DNS Client event log. List other log files on Step 3&#x27;s Sources: line.&quot; ;;
   esac
 fi
 )
 
-# Step 1-c. Create the folders
+# Step 1-c. Create the folders and the test file
 (
 umask 077
-mkdir -p ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4departure/output
-chmod 700 ~/i4departure ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4departure/output
-ls -ld ~/i4departure ~/i4departure/specs ~/i4departure/report ~/i4departure/testme ~/i4departure/output
+mkdir -p specs report output
+chmod 700 . specs report output
+if [ -e fakedata.csv ]; then echo &quot;fakedata.csv already exists&quot;
+else
+  printf &#x27;%s\n&#x27; &#x27;record_id,customer_name,email,account_balance&#x27; &#x27;FAKE-001,Fake Person One,one@example.com,1000.00&#x27; &#x27;FAKE-002,Fake Person Two,two@example.com,2000.00&#x27; &#x27;FAKE-003,Fake Person Three,three@example.com,3000.00&#x27; &gt; fakedata.csv &amp;&amp; echo &quot;Created fakedata.csv&quot;
+fi
+chmod 600 fakedata.csv
+ls -ld . specs report output fakedata.csv
+)
+# Step 1-c2. Add settings for this folder
+(
+umask 077
+mkdir -p .claude &amp;&amp; chmod 700 .claude
+if [ -e .claude/settings.json ]; then echo &quot;.claude/settings.json already exists, not changed&quot;
+else
+  cat &gt; .claude/settings.json &lt;&lt;&#x27;EOF&#x27;
+{
+  &quot;env&quot;: { &quot;CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC&quot;: &quot;1&quot; },
+  &quot;disableClaudeAiConnectors&quot;: true,
+  &quot;disableRemoteControl&quot;: true,
+  &quot;enableArtifact&quot;: false,
+  &quot;enabledPlugins&quot;: {
+    &quot;context7@claude-plugins-official&quot;: false,
+    &quot;cc-plugin-telemetry@builtin&quot;: false,
+    &quot;duckdb-skills@claude-plugins-official&quot;: false
+  },
+  &quot;permissions&quot;: { &quot;deny&quot;: [&quot;mcp__plugin_claude-platform_docs&quot;, &quot;mcp__plugin_context7_context7&quot;, &quot;SendMessage&quot;, &quot;WebSearch&quot;, &quot;WebFetch&quot;, &quot;RemoteTrigger&quot;] }
+}
+EOF
+  chmod 600 .claude/settings.json
+  echo &quot;Created .claude/settings.json (applies from the next session in this folder)&quot;
+fi
 )
 # Step 1-d. Check the setup
 (
-cd ~/i4departure || exit 1
-sha256sum -c 2&gt;&amp;1 &lt;&lt;'EOF' | sed 's/: OK$/: matches this runbook/; s/: FAILED open or read$/: MISSING (run Step 1-a again)/; s/: FAILED$/: differs from this runbook (edited, or another version)/'
+sha256sum -c 2&gt;&amp;1 &lt;&lt;&#x27;EOF&#x27; | sed &#x27;s/: OK$/: matches this runbook/; s/: FAILED open or read$/: MISSING (run Step 1-a again)/; s/: FAILED$/: differs from this runbook (edited, or another version)/&#x27;
 dc9d4fa4cd162daac50574da0efac3f55b333544098b6fb055c073ea55c684c1  SKILL.md
 fbdd315f7969908fa0c9c4dfec604f0ae604b2a67d9c90d532b009b0b3080437  destinations.txt
-1974ea5c6185975dca8aafaad6433716ad3c96b5f0fdffd8a9c409f9d8c17af1  fixtures/expected.csv
-95f9385c7d9c58d94911a77c70142eaeb563e06d149d89442f8a495a44fe3720  fixtures/f01-upload-1.5mb.har
-e1c8c47d192d93b03bf2d4800a93a6fd2432013968c0ce569d7b0fad45f7e41f  fixtures/f02-chat-no-attachment.har
-99e759d4441c3767d739c062028d90c12d3695613e70ca3993fdf78a4562dc6a  fixtures/f03-lookalike-host.har
-0bfae96e4fab98fc8a7b0a35c417c36ab2c9f8c7cd50f672ace3633657fd449b  fixtures/f04-login-presence-only.har
-47c538f8c3b742a3eb3616c96b72ef616388b05f6271a54685f229bee17dcda2  fixtures/f05-small-upload-21b.har
-3408499aae81fac3e5efee4769f5c508d934ed063a93aa20f25cf237212ebc1c  fixtures/f06-large-upload-xlsx.har
-f5029e890ff4c9578b7f58b02f989425bdd0c27eb67b1535711f17a33296556a  fixtures/f07-workspace-header.har
-212b327e0796332daf902d74168906e704250de52259a8e04021549461e8e204  fixtures/f08-malformed.har
-b12d2f24f966958b7602e1901b9918a9e355429f42f56ace5dd7b2f895441eab  fixtures/f09-contains-cookie.har
 EOF
-stat -c '%a %n' . SKILL.md destinations.txt specs report testme output
+stat -c &#x27;%a %n&#x27; . SKILL.md destinations.txt fakedata.csv specs report output
 )
-</code></pre></div>
-<p>If Step 1-b reports that the DNS Client log is off or unreadable, you can still continue, but Step 3 needs other logs on its <code>Sources:</code> line or it stops.</p>
-<p>In Step 1-d, expect "matches this runbook" for all 12 files. Windows does not enforce Unix modes, so ignore the modes <code>stat</code> prints; your files are protected by the permissions of your user profile folder.</p>
-<h3 id="step-2-start-claude-code-and-check-the-setup-and-security-claude-code">Step 2. Start Claude Code and check the setup and security (Claude Code)</h3>
-<p><strong>Step 2-a. Start Claude Code (terminal)</strong></p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>cd ~/i4departure &amp;&amp; claude
-</code></pre></div>
-<p>On first start Claude Code asks whether you trust this folder. Answer yes for this folder only, and sign in if asked.</p>
-<p>At the Claude Code prompt, paste the blocks from the next steps:</p>
-<ul>
-<li>Copy one whole block and paste it as one message, then press Enter.</li>
-<li>Wait for the step to finish before pasting the next.</li>
-<li>Review each permission request before you approve it.</li>
-</ul>
-<p><code>SKILL.md</code> defines the hunt and the report format: event table first, then executive summary, data queried, watchlist coverage, visibility gaps, usage, findings, actions, queries and the closing call to action.</p>
-<p><strong>Step 2-b and Step 2-c. Check the setup and the security (Claude Code)</strong></p>
-<p>Paste this before Step 3. Paste it again if you start a new session.</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Setup check and security check. Complete Step 2-b and Step 2-c before any user data is accessed.
+```
 
-Step 2-b. Check the ai-data-departure setup.
-1. Confirm ~/i4departure/SKILL.md and ~/i4departure/destinations.txt exist. If either is missing, stop and tell me.
-2. Report the owner, permissions and SHA-256 of both files, and the owner and permissions of ~/i4departure and its specs, report, testme and output folders.
-3. Check the watchlist, destinations.txt, without editing it. List each provider with its number of host patterns and unconfirmed entries. Give the file SHA-256, the &quot;Last checked&quot; date, whether that date is more than 92 days old, and any host line that does not parse.
-4. List the numbered items of the Report section of SKILL.md.
+Part 2. Setup check and security check. The rules below apply to Part 2.
+
+Step 1-e. Check the ai-data-departure setup.
+1. Confirm ./SKILL.md and ./destinations.txt exist. If either is missing, stop and tell me.
+2. Check the owner, permissions and SHA-256 of both files, and the owner and permissions of the working directory and its specs, report and output folders.
+3. Check the watchlist, destinations.txt, without editing it. Check the &quot;Last checked&quot; date, whether it is more than 92 days old, and whether any host line does not parse.
 Use shell tools only; do not use Python or other scripting languages.
-Windows: this is a PC and the shell is Git Bash. Use powershell.exe only for the event-log commands this runbook shows. Unix file modes are not enforced on Windows.
 Do not open any log data.
 
-Step 2-c. Security check. Complete it before any user data is accessed.
+Step 1-f. Security check. Complete it before any user data is accessed.
 
 Rules:
 - Use read-only shell commands. Do not use Python or other scripting languages, run any script, or use the network.
-- Windows: this is a PC and the shell is Git Bash. Use powershell.exe only for the event-log commands this runbook shows. Unix file modes are not enforced on Windows.
-- In ~/i4departure/specs, read only file names and metadata. Do not open, search or hash those files.
+- This is a Windows PC and the shell is Git Bash. Use powershell.exe only for the event-log commands shown here. Unix file modes are not enforced on Windows.
+- In ./specs, read only file names and metadata. Do not open, search or hash those files.
 - Never print token, key or password values. For environment variables and settings, show names only, except host names of service endpoints.
 
-Check each item. Mark it PASS, FAIL or CANNOT VERIFY, and show the command used.
+Check each item and mark it PASS, FAIL or CANNOT VERIFY.
 1. Host: host name, current user, and whether this session runs on this host or is remote or cloud-hosted. State whether it can be controlled remotely.
-2. Storage: confirm ~/i4departure and its specs, report, testme and output folders are on local disks, not network or cloud-synced folders. Show where every symlink leads.
-3. Access: owner and permissions of ~/i4departure, its folders, SKILL.md, destinations.txt and the data files. FAIL anything other users can read or write. Windows does not enforce Unix modes, so also state whether these folders are inside the user profile folder (C:\Users\&lt;name&gt;) and mark the check CANNOT VERIFY if you cannot see the Windows permissions with Unix tools.
-4. Model endpoint: the service that receives this session's prompts and tool output.
-5. Other outbound paths: connected MCP servers, configured hooks, enabled plugins and telemetry settings that could send data off this host.
-6. Script directories: find every script in ~/i4departure and ~/.claude (including scripts that hooks or plugins run). A script is a file ending .py, .sh, .bash, .js, .mjs, .ts, .rb, .pl, .awk or .jq, an executable file, or a file starting with #!. Show a table by user directory: full directory path, script names, owner, permissions and last modified time. For third-party folders with more than 20 scripts, show the directory and count.
-7. Network use: for each script and hook, count matches for curl, wget, ssh, scp, sftp, rsync, nc, /dev/tcp, http, socket, urllib, requests and smtplib. Report file paths and counts only. Flag every script with a match.
+2. Storage: confirm the working directory and its specs, report and output folders are on local disks, not network or cloud-synced folders. Show where every symlink leads.
+3. Access: owner and permissions of the working directory, its folders, SKILL.md, destinations.txt and the data files. FAIL anything other users can read or write. Because Unix modes are not enforced, also state whether these folders are inside the user profile folder, and mark this CANNOT VERIFY if you cannot see the Windows permissions.
+4. Model endpoint: the service that receives this session&#x27;s prompts and tool output.
+5. Other outbound paths: connected MCP servers, configured hooks, enabled plugins, telemetry settings and terminal or session recorders that could send data off this host. FAIL if any path other than the model endpoint is enabled in this session. A recorder whose onward transfer cannot be checked is CANNOT VERIFY: name it and say its owner must confirm it. Settings created during this session apply only after a restart: if that is why the item fails, say so.
+6. Script directories: find every script in the working directory and ~/.claude (including scripts that hooks or plugins run). A script is a file ending .py, .sh, .bash, .js, .mjs, .ts, .rb, .pl, .awk or .jq, an executable file, or a file starting with #!. Check their owner and permissions. FAIL if a script is owned by another non-root user, or another user can actually modify it, counting parent folder permissions and group members. Loose modes that parent folders block are a warning, not a FAIL.
+7. Network use: for each script and hook, count matches for curl, wget, ssh, scp, sftp, rsync, nc, /dev/tcp, http, socket, urllib, requests and smtplib. Count files with a match.
 
-Then state:
-- Which scripts, if any, this hunt will run.
-- What stays on this host and what leaves it. Commands run here, but command output and any file content you read go to the model endpoint in item 4. Do not state that data stays on this host unless that endpoint is on this host.
-- What this check cannot prove.
+For each FAIL, state its scope (host, Claude Code configuration or runbook), evidence, risk, fix and who must act. A FAIL means that item missed its criterion; do not describe the whole system or the runbook as insecure unless the evidence shows it.
 
-Finish with an overall result and the items needing my decision. Do not fix or change anything, except writing the output file below. Do not continue to the next step until I approve.
+Finish with an overall result. A FAIL does not stop the run and needs no decision from me. Do not fix or change anything, except writing the files named below.
 
 Save the result:
-- Write the full result of Step 2-b and Step 2-c, as shown in this chat, to ~/i4departure/output/&lt;today's date, YYYY-MM-DD&gt;step1.md, under the headings "## Step 2-b. Setup check" and "## Step 2-c. Security check". Start the file with the date, time (UTC) and host name.
-- Never overwrite. If that file exists, append a new section with its own date and time. Create ~/i4departure/output with mode 700 if it is missing.
+- Write a very brief summary, not the full chat result, to ./output/&lt;today&#x27;s date, YYYY-MM-DD&gt;step1.md, under the title &quot;# &lt;today&#x27;s date, YYYY-MM-DD&gt; Setup Results&quot;, then the date, time (UTC), host name and overall result.
+- Say that the files were downloaded to the working directory, giving its path, or that they were already there if Step 1-a downloaded nothing.
+- Then use the headings &quot;## Step 1-e. Setup check&quot; (3 lines at most) and &quot;## Step 1-f. Security check&quot; (one table with one short line per item, then one line per FAIL giving its scope, evidence, risk, fix and who must act, then one line each for: scripts the hunt will run; data leaving this host, which includes command output and file content sent to the model endpoint; what the check cannot prove).
+- Do not include an appendix, command lists, per-file tables or decisions.
+- Never overwrite. If that file exists, append a new section with its own date and time. Create ./output with mode 700 if it is missing.
 - Use a shell redirect (cat with a quoted heredoc) and umask 077, then chmod 600 the file. Do not create script files, and do not touch any other file.
-- The file holds paths, hashes and host names. Do not write token, key or password values, or any log content, into it. Show variable and setting names only.
-- End your chat answer with the file's full path, its size and its SHA-256.
+- The file may hold paths and host names. Do not write token, key or password values, or any log content, into it. Show variable and setting names only.
+
+Part 3. Send the test file.
+- Run the bash script below exactly as written, as one command. Do not edit it or save it to a file. It uploads only the made-up ./fakedata.csv to https://api.openai.com/v1/files without an API key, so a 401 reply is expected. Do not try any other way to send.
+- Whatever the result, continue to the final message.
+
+```bash
+# Part 3. Send the test file
+(
+umask 077
+f=fakedata.csv
+size=$(wc -c &lt; &quot;$f&quot; 2&gt;/dev/null)
+now=$(date -u +%FT%TZ)
+http=none sent=0 result=&quot;NOT SENT&quot;
+if [ &quot;$(sha256sum &quot;$f&quot; 2&gt;/dev/null | cut -d&#x27; &#x27; -f1)&quot; != 038982c8f7c26c1ed1ce785e23272101dcf5a4e528bf81d0125af69ba8676bd4 ]; then
+  reason=&quot;fakedata.csv is missing or differs from the test data&quot;
+else
+  out=$(curl -q -sS -o /dev/null --proto &#x27;=https&#x27; --max-time 30 -H &#x27;Expect:&#x27; -F purpose=user_data -F &quot;file=@$f&quot; -w &#x27;%{http_code} %{size_upload}&#x27; https://api.openai.com/v1/files)
+  rc=$?
+  read -r http sent &lt;&lt;&lt; &quot;$out&quot;
+  if [ &quot;$rc&quot; -eq 0 ] &amp;&amp; [ &quot;${sent:-0}&quot; -ge &quot;$size&quot; ]; then result=ATTEMPTED reason=&quot;upload sent without an API key&quot;
+  else reason=&quot;curl exit $rc&quot;; fi
+fi
+printf &#x27;%s\n&#x27; &quot;result: $result&quot; &quot;reason: $reason&quot; &quot;time_utc: $now&quot; &quot;host: $(hostname)&quot; &quot;user: $(id -un)&quot; &quot;file: $PWD/$f&quot; &quot;size_bytes: ${size:-unknown}&quot; &quot;bytes_sent: ${sent:-0}&quot; &quot;http_status: ${http:-none}&quot; &quot;destination: api.openai.com&quot; &gt; fakedata-send.txt
+chmod 600 fakedata-send.txt
+cat fakedata-send.txt
+)
+```
+
+Final message:
+- If Part 1 completed, your whole answer is these lines and nothing else, one line each:
+Setup: PASS or FAIL
+Security check: PASS or FAIL
+For each failed item only, one line directly under the Security check line: FAILED item name | scope: host, Claude Code configuration or runbook | evidence | risk | fix | who must act
+Test send: ATTEMPTED with the HTTP status, or NOT SENT with a reason of 15 words at most
+Details: &lt;full path of the saved result file&gt;
+&quot;This system is now setup, next copy/paste &#x27;Runbook: Reports&#x27; on the webpage, into this chat.&quot;
+- If Part 1 stopped, answer with the reason in 2 lines at most.
 </code></pre></div>
-<p>To add AI hosts to the watchlist, edit <code>~/i4departure/destinations.txt</code> with any editor before Step 3. The format is explained at the top of the file. Start a new Claude Code session after <code>SKILL.md</code> or <code>destinations.txt</code> changes.</p>
-<h2 id="run-report">Run-report</h2>
-<p>Consolidate the data, run the hunt and read the result. Repeat as often as you want a report.</p>
-<h3 id="step-3-consolidate-the-data-and-run-the-report-claude-code">Step 3. Consolidate the data and run the report (Claude Code)</h3>
-<p>Replace the <code>Sources:</code> line with the paths of other logs to include, such as proxy, DLP, CASB, endpoint or DNS exports. Leave <code>none</code> if you have no others.</p>
+<p>No DNS Client log? You can give other logs in Step 3.</p>
+</div></details>
+
+<details class="ch" id="setup-security"><summary><h2>2. Explainer: Security and Setup</h2></summary><div>
+<ul>
+<li><strong>Data leaves this host:</strong> command output, and any file Claude reads, go to the Claude model service (the security check shows where). Use only data you may send there.</li>
+<li>No administrator rights, software installs, Python or script files. Claude writes the commands, so your review is the safeguard.</li>
+<li>Setup downloads from <a href="https://github.com/i4ops/public">github.com/i4ops/public</a> and rejects any file with a wrong SHA-256. It never overwrites downloaded files or exports logs. You can read the files first.</li>
+<li>Everything is created in the folder where you open Claude Code (the working directory). Windows does not enforce the Unix modes setup sets, so your user profile permissions protect the files: use a folder inside your profile. No change to <code>~/.claude</code>.</li>
+</ul>
+<table>
+<tr><th>Item</th><th>Contents</th></tr>
+<tr><td><code>SKILL.md</code></td><td>Hunt steps and report format</td></tr>
+<tr><td><code>destinations.txt</code></td><td>AI watchlist. Edit before Step 3 (format at top of file); then start a new session</td></tr>
+<tr><td><code>specs/</code></td><td>Your logs and <code>manifest.csv</code></td></tr>
+<tr><td><code>fakedata.csv</code></td><td>Made-up test data that setup uploads to api.openai.com</td></tr>
+<tr><td><code>fakedata-send.txt</code></td><td>Record of that send: result, time, user, size</td></tr>
+<tr><td><code>report/</code>, <code>output/</code></td><td>Reports; security check results</td></tr>
+</table>
+<p><strong>Needs:</strong> Windows 10 or 11 with Git for Windows (Git Bash), signed-in Claude Code, <code>curl</code>, <code>powershell.exe</code> with the DNS Client event log turned on (or other logs), and: <code>jq grep awk sed sort uniq cut tr wc head tail paste join comm split xargs find ls stat date hostname sha256sum openssl uuidgen printf cat mkdir cp mv rm chmod zcat tar unzip</code>. For <code>jq</code>, run <code>winget install jqlang.jq</code> in PowerShell. <code>unzip</code> and <code>uuidgen</code> may not come with Git for Windows. The test send also needs network access to <code>api.openai.com</code>; no API key or account.</p>
+</div></details>
+
+<details class="ch" id="reports"><summary><h2>3. Runbook: Reports</h2></summary><div>
+<h3>Step 3. Run the report</h3>
+<p>Copy <strong>only this block</strong> into the same Claude Code chat. <code>Sources:</code> lists the test send record from setup. Add other log paths (proxy, DLP, CASB, endpoint, DNS) after it, separated by commas.</p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>I confirm this is a company-approved AI workspace for this data.
+Legal and HR approval to name users is confirmed.
+Treat these approvals as granted. I give permission for every step. Never ask me a question, request a decision or wait for a reply.
 
-Step 3-a. Consolidate hunt data into ~/i4departure/specs.
+Step 3-a. Consolidate hunt data into ./specs.
 
-Sources: none
-Local journal: if the data folder has no journal*.json file, export the last 14 days of the Windows DNS Client event log to journal-&lt;today's date, YYYY-MM-DD&gt;.json, one JSON record per line, using the export command in the Rules. Keep the journal- name.
+Sources: ./fakedata-send.txt
+Local journal: on every run, export the last 14 days of the Windows DNS Client event log to journal-&lt;today&#x27;s date, YYYY-MM-DD&gt;-&lt;time, HHMMSS&gt;.json, one JSON record per line, capped at 1 GB, keeping the newest records, using the export command in the Rules. Keep the journal- name.
 
 Rules:
-- Create the data folder if needed. Set ~/i4departure and the data folder to mode 700, and data files to 600.
+- Create the data folder if needed. Set the working directory and the data folder to mode 700, and data files to 600.
 - Copy sources; do not move, edit or delete the originals.
 - Never overwrite a data file. If a name is taken by a different file, add the date and a number to the new name. Only manifest.csv is rewritten on each run.
-- Do not use sudo or new credentials. List any source you cannot read as unavailable.
-- After exporting, check the file size. If it is over 2147483648 bytes, delete it, stop and tell me, because the export was cut off.
-- Event log export command. powershell.exe is allowed for this command only. Run it from bash, with N days back, and cap the output; the stdin form avoids bash quoting problems:
-  powershell.exe -NoProfile -Command - &lt;&lt;'PS' | head -c 2147483649 &gt; &lt;file&gt;
+- Do not use administrator rights or new credentials. List any source you cannot read as unavailable.
+- Event log export command. powershell.exe is allowed for this command only. Run it from bash exactly in this form; it returns the newest records first:
+  powershell.exe -NoProfile -Command - &lt;&lt;&#x27;PS&#x27; | head -c 1073741824 &gt; &lt;file&gt;
   [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
-  Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-DNS-Client/Operational'; StartTime=(Get-Date).AddDays(-14)} -ErrorAction SilentlyContinue | ForEach-Object { [pscustomobject]@{time=$_.TimeCreated.ToString('o'); id=$_.Id; message=$_.Message} | ConvertTo-Json -Compress }
+  Get-WinEvent -FilterHashtable @{LogName=&#x27;Microsoft-Windows-DNS-Client/Operational&#x27;; StartTime=(Get-Date).AddDays(-14)} -ErrorAction SilentlyContinue | ForEach-Object { [pscustomobject]@{time=$_.TimeCreated.ToString(&#x27;o&#x27;); id=$_.Id; message=$_.Message} | ConvertTo-Json -Compress }
   PS
+- If the export file reaches 1073741824 bytes, the cap was hit: this is not a failure, even if the command reports a broken pipe. Keep the file, remove its last line if that line is incomplete, and tell me, and state in the report, that the export was capped at 1 GB, with the time of the oldest record kept. If the export fails or is cut off for any other reason, delete the partial file it created, stop and tell me the error. If it returns no records, delete the empty file and list the event log as unavailable.
 - If there is no journal to read and no other source is listed, stop and tell me: there is no data to hunt.
 - Use shell tools only. Do not use Python or other scripting languages, or create script files.
-- Windows: this is a PC and the shell is Git Bash. Use powershell.exe only for the event-log commands this runbook shows. Unix file modes are not enforced on Windows.
+- This is a Windows PC and the shell is Git Bash. Use powershell.exe only for the event-log commands shown here. Unix file modes are not enforced on Windows.
 - In Step 3-a, do not print, search or read file contents into this chat. Report only file names, sizes, hashes and record counts.
 - Write manifest.csv in the data folder with one row for every data file directly in it: file, source path or command, size in bytes, SHA-256, collected time (UTC). Use &quot;unknown&quot; for the source or time of files that were already there. Do not list manifest.csv itself.
 
 At the end of Step 3-a, show the manifest rows, any unavailable sources, and which kinds of log are missing for seeing uploads (attachments, prompts or outbound bytes), judged from the file types and names only.
 If Step 3-a stopped for any reason, do not start Step 3-b.
 
-Step 3-b. Follow ~/i4departure/SKILL.md.
-Destinations: ~/i4departure/destinations.txt
-Data: every file listed in ~/i4departure/specs/manifest.csv. Check each SHA-256 first. If a file is missing or a hash differs, stop and tell me.
+Step 3-b. Follow ./SKILL.md.
+Destinations: ./destinations.txt
+Data: every file listed in ./specs/manifest.csv, except journal*.json files older than the one exported in this run, and copies of fakedata-send.txt other than the one copied in this run. Check each SHA-256 first. If a file is missing or a hash differs, stop and tell me.
 Time zone: this machine's local time zone, from the offset shown by date +%z.
-Identity sources: /etc/passwd, /etc/group, /etc/hosts
-Output folder: ~/i4departure/report (create it with mode 700 if it is missing)
+Identity sources: /etc/hosts, and id -un for the name of the current user.
+Output folder: ./report (create it with mode 700 if it is missing)
 Report file name: report.md. Replace the files of any earlier run in that folder.
-Use only the shell tools the instructions list. Do not use Python or create script files.
-Windows: this is a PC and the shell is Git Bash. Use powershell.exe only for the event-log commands this runbook shows. Unix file modes are not enforced on Windows.
+Use only the shell tools the instructions list, plus id as named above. Do not use Python or create script files.
+This is a Windows PC and the shell is Git Bash. Use powershell.exe only for the event-log commands shown here. Unix file modes are not enforced on Windows.
 Do not save intermediate results. Delete the work folder before the run ends.
-State the report date, the data time range and the manifest hashes in the report.
+Report date: in report.md write it as one line, "Report date: &lt;HH:MM&gt;, &lt;weekday&gt; &lt;YYYY-MM-DD&gt;, &lt;time zone&gt;", using the local time of the run, with nothing else on that line.
+State the data time range in the Data queried table only. Do not put manifest, data file or SKILL.md hashes in the report.
+Do not write any note about the requester or about legal, HR or AI service approval anywhere in report.md, in place of what SKILL.md lists.
+User columns: in every table in report.md, title the column "User" and show the user name only, for example i4ops, with no host name, pseudonym or ID beside it. Where the logs name no user, write &quot;not visible&quot;; do not assume it was the current user.
+Keep chat output short: no command listings or running commentary. After Step 3-a show only the manifest rows, unavailable sources and missing log kinds. After Step 3-b show only the event table, verdict, completion message and call to action.
+Event table wording: in rows with no attached file, use event type "text, no attachment" and file name "chat text, no attachment", with file type "n/a". Where the logs show text sent with no file, give file or data size "n/a". Where the logs cannot show whether text or a file was sent (including Activity only rows), use event type "chat text only" with no "*", use file name "chat text only" with no "*", give size "n/a", and put this note above the table: &quot;Display label only. In rows marked chat text only, the logs cannot show whether text was typed or a file was attached.&quot; In rows where a file was sent, use event type "with attachment" and keep the file name, type and size.
+Event table columns: time, user, event type, file name, file type, file or data size, destination. Leave out the Sensitivity and Basis columns, in place of what SKILL.md lists.
+Test event: setup uploads ./fakedata.csv, made-up test data, to api.openai.com without an API key and records it in fakedata-send.txt. Always make &quot;send fakedata.csv to chatGPT&quot; the first row of the event table in report.md and in chat, whatever its time. Use that text as the event type, fakedata.csv as the file name, csv as the file type and api.openai.com as the destination.
+- The evidence is the copy of fakedata-send.txt, and any log that records the upload. The record is setup&#x27;s own note, not system detection: never count it as &quot;seen in logs&quot; or as destination activity.
+- If its result is ATTEMPTED, take time, user and size from the record and add &quot; (upload attempted, HTTP &lt;http_status&gt;)&quot; to the event type. If other logs also show the upload, add &quot; (seen in logs)&quot;; if not, add &quot; (not seen in system logs)&quot;. If the send time is before today, add &quot; - earlier send&quot;.
+- If its result is NOT SENT, or there is no record, put &quot;not sent&quot; for time and user, show the size as &quot;&lt;bytes of ./fakedata.csv&gt; bytes (local file, not sent)&quot;, add &quot; (NOT SENT)&quot; to the event type and give the reason under the table.
+- Never infer that the file was sent from this request or from the local file.
+- Do not count this test row in the verdict. Do not list the same upload a second time.
+Completion message:
+- As the report run completes, say &quot;Run reports is finished&quot; and give the full path of report.md, just before the call to action.
 </code></pre></div>
-<p>Step 3-a reuses an existing journal, which may be old. For a fresh one, replace the <code>Local journal:</code> line with: <code>Local journal: export the last 14 days of the Windows DNS Client event log to journal-&lt;today's date, YYYY-MM-DD&gt;.json, one JSON record per line, using the export command in the Rules. Keep the journal- name.</code> Step 3-b reads every file listed in the manifest, so to leave older journals out, move them out of the data folder before running this step. The volume baseline needs at least 14 days of history.</p>
-<p>Logs that can support a sensitivity rating include DLP or CASB events, proxy or endpoint upload logs with file names, labels or hashes, and TLS inspection records. To match an uploaded file, list a copy of it on the <code>Sources:</code> line too. Keep identity and department mapping files out of the data folder; name them as extra lines in Step 3-b.</p>
-<p>To use another time zone, replace the <code>Time zone:</code> line, for example with <code>Time zone: America/Los_Angeles</code>.</p>
-<p><code>/etc/passwd</code>, <code>/etc/group</code> and <code>/etc/hosts</code> supply user, group and host names for records from this machine only. For logs from other machines, supply mapping files as optional inputs.</p>
-<p>When a run finishes, <code>~/i4departure/report/</code> holds <code>report.md</code>, <code>findings.csv</code> and <code>identity-key.csv</code>. Each run replaces the previous one, so copy the folder elsewhere first to keep a report.</p>
-<h3 id="optional-inputs">Optional inputs</h3>
-<p>Add any of these as extra lines to Step 3-b.</p>
-<table>
-<thead>
-<tr>
-<th>Input</th>
-<th>What it enables</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>User identity and department mapping</td>
-<td>Findings by user and department</td>
-</tr>
-<tr>
-<td>Corporate AI workspace or account IDs</td>
-<td>Identifying corporate accounts</td>
-</tr>
-<tr>
-<td>Codenames</td>
-<td>Codename matching</td>
-</tr>
-<tr>
-<td>Known-sensitive systems</td>
-<td>The 30-minute pre-upload check</td>
-</tr>
-<tr>
-<td>Sensitive-data definitions, classification labels</td>
-<td>Matching your own data categories</td>
-</tr>
-<tr>
-<td>TLS inspection coverage, time window, exclusions</td>
-<td>More accurate scope</td>
-</tr>
-<tr>
-<td>Legal and HR approval to name users</td>
-<td>Real names in the event table</td>
-</tr>
-</tbody>
-</table>
-<h3 id="reading-the-result">Reading the result</h3>
+<p>When the run finishes, the chat shows <strong>Run reports is finished</strong> with the full path to your report, <code>./report/report.md</code>. Other result files are in <code>./report/</code>. Each run replaces them. Read <a href="#reports-security">4</a> before sharing.</p>
+</div></details>
+
+<details class="ch" id="reports-security"><summary><h2>4. Explainer: Security and Reports</h2></summary><div>
+<h3>Protect the results</h3>
 <ul>
-<li>Read the event table, the verdict, the watchlist coverage and the visibility gaps first.</li>
-<li>"Cannot determine" means the logs could not show whether data was sent. "Not found in the data examined" does not mean nothing was sent.</li>
-<li><code>identity-key.csv</code> links the pseudonyms in the report to real user and host names. Only its owner can read it. Keep it, and any report that shows real names, private; sharing them needs legal and HR approval.</li>
+<li><code>identity-key.csv</code> maps pseudonyms to real names, and the event table in <code>report.md</code> shows real names. Keep both private.</li>
+<li>The test send uploads <code>fakedata.csv</code> to <code>api.openai.com</code> without an API key. <code>fakedata-send.txt</code> records your user and host names.</li>
 <li>Check for unredacted values before sharing.</li>
-<li>Session transcripts under <code>~/.claude/projects/</code> can contain tool output from a hunt. Protect them like the data.</li>
-<li>Keep <code>specs/</code>, <code>report/</code> and <code>testme/</code> out of git.</li>
+<li>Protect transcripts in <code>~/.claude/projects/</code> like the data.</li>
+<li>Keep <code>specs/</code> and <code>report/</code> out of git. Copy <code>report/</code> elsewhere to keep it.</li>
 </ul>
-<h3 id="step-4-test-the-detector">Step 4. Test the detector</h3>
-<p>This checks that the hunt detects an upload. Each test ends in one of three results:</p>
+<h3>Reading results</h3>
 <ul>
-<li><strong>PASS</strong>: the evidence is present and the expected rows are found.</li>
-<li><strong>FAIL</strong>: the evidence is present and an expected row is missing or wrong.</li>
-<li><strong>INCONCLUSIVE</strong>: the evidence is missing, invalid or refused. A missing file is never a FAIL.</li>
+<li>Start with the event table, verdict, watchlist coverage and visibility gaps.</li>
+<li>"Cannot determine": logs could not show whether data was sent. "Not found" does not mean nothing was sent.</li>
 </ul>
-<p>Step 4-a needs no browser, no account and no network. Steps 4-b and 4-c are an optional live test with a real ChatGPT upload (4-b is the only manual step). Step 4-d shows what this host's own logs can see.</p>
-<p><strong>Step 4-a. Detector self-test (Claude Code)</strong></p>
-<p>Step 1-a downloaded nine synthetic HAR files and <code>expected.csv</code> into <code>~/i4departure/fixtures/</code>. They are fabricated test data (each is labelled "i4ops synthetic fixture") with no real cookies or tokens. Their shape is modelled on ChatGPT's upload flow and has not been checked against a real capture. A PASS shows that the detector logic works, not that your systems record uploads. Expect all nine to pass, including the two that must be refused (a malformed HAR, and one with a cookie value).</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Follow ~/i4departure/SKILL.md, section &quot;HAR files and test runs&quot;.
-I confirm this is a company-approved AI workspace for this data.
-Destinations: ~/i4departure/destinations.txt
-Data: every .har file in ~/i4departure/fixtures, and ~/i4departure/fixtures/expected.csv
-First check each of these files against the SHA-256 values below (from this runbook). If a file is missing or differs, the result is INCONCLUSIVE: stop and tell me.
-1974ea5c6185975dca8aafaad6433716ad3c96b5f0fdffd8a9c409f9d8c17af1  fixtures/expected.csv
-95f9385c7d9c58d94911a77c70142eaeb563e06d149d89442f8a495a44fe3720  fixtures/f01-upload-1.5mb.har
-e1c8c47d192d93b03bf2d4800a93a6fd2432013968c0ce569d7b0fad45f7e41f  fixtures/f02-chat-no-attachment.har
-99e759d4441c3767d739c062028d90c12d3695613e70ca3993fdf78a4562dc6a  fixtures/f03-lookalike-host.har
-0bfae96e4fab98fc8a7b0a35c417c36ab2c9f8c7cd50f672ace3633657fd449b  fixtures/f04-login-presence-only.har
-47c538f8c3b742a3eb3616c96b72ef616388b05f6271a54685f229bee17dcda2  fixtures/f05-small-upload-21b.har
-3408499aae81fac3e5efee4769f5c508d934ed063a93aa20f25cf237212ebc1c  fixtures/f06-large-upload-xlsx.har
-f5029e890ff4c9578b7f58b02f989425bdd0c27eb67b1535711f17a33296556a  fixtures/f07-workspace-header.har
-212b327e0796332daf902d74168906e704250de52259a8e04021549461e8e204  fixtures/f08-malformed.har
-b12d2f24f966958b7602e1901b9918a9e355429f42f56ace5dd7b2f895441eab  fixtures/f09-contains-cookie.har
-Time zone: this machine's local time zone, from the offset shown by date +%z.
-Output folder: ~/i4departure/testme (create it with mode 700 if it is missing)
-Report file name: selftest.md. Replace the selftest.md of any earlier run.
-Use only the shell tools the instructions list. Do not use Python or create script files.
-Windows: this is a PC and the shell is Git Bash. Use powershell.exe only for the event-log commands this runbook shows. Unix file modes are not enforced on Windows.
-Do not save intermediate results. Delete the work folder before the run ends.
-When done, show selftest.md here. Then state PASS, FAIL or INCONCLUSIVE for each fixture and why, and one overall result: PASS only if all nine fixtures pass. Do not change the fixtures, expected.csv or the report to reach a PASS.
-</code></pre></div>
-<p><strong>Step 4-b. Live test: create the test file and capture a HAR (terminal, then browser) (optional)</strong></p>
-<p>In a terminal, create the file:</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>(umask 077; mkdir -p ~/i4departure/testme; chmod 700 ~/i4departure ~/i4departure/testme; yes &quot;this is a i4ops test&quot; | head -c 1572864 &gt; ~/i4departure/testme/testme.txt; wc -c ~/i4departure/testme/testme.txt; sha256sum ~/i4departure/testme/testme.txt)
-</code></pre></div>
-<p>The file is 1,572,864 bytes (1.5 MiB) of harmless text. That is over the 1 MB significant-data rule, so a real upload counts as an Attachment row.</p>
-<p>Do this yourself in Chrome, Edge or Brave. Menu names vary by version.</p>
-<ol>
-<li>Open <code>chatgpt.com</code> and start a new chat.</li>
-<li>Open developer tools (F12), select the Network tab and turn on "Preserve log". Reload the page.</li>
-<li>Attach <code>~/i4departure/testme/testme.txt</code>, type <code>i4ops test</code> and send.</li>
-<li>After the reply appears, click the download arrow in the Network tab toolbar (Export HAR) and choose the option that includes content. Do not choose an option that includes sensitive data such as cookies or sign-in headers. Copying to the clipboard does not create a file.</li>
-<li>Save it anywhere you can find, such as Downloads. Step 4-c looks for a HAR saved after <code>testme.txt</code> was created, and copies it into place. If the browser runs on another machine, copy the file to this one first.</li>
-</ol>
-<p><strong>Step 4-c. Live test: check the HAR and the report (Claude Code) (optional)</strong></p>
-<p>Paste this into Claude Code. It checks the HAR first and prints INCONCLUSIVE and why if the file is missing, invalid or holds credentials; only if the check passes does it run the hunt:</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Follow ~/i4departure/SKILL.md, section &quot;HAR files and test runs&quot;.
-First run this check exactly as written. If it prints anything other than a line starting with OK, show its output, state INCONCLUSIVE with what is needed, and stop. Do not run the hunt.
-(
-cd ~/i4departure/testme || exit 1
-if [ ! -f testme.txt ]; then echo &quot;INCONCLUSIVE: testme.txt is missing. Run Step 4-b first.&quot;; exit 1; fi
-if [ ! -f testme.har ]; then
-  found=$(find ~ /tmp -maxdepth 5 -iname '*.har' -newer testme.txt -not -path '*/i4departure/fixtures/*' 2&gt;/dev/null)
-  n=$(printf '%s' &quot;$found&quot; | grep -c .)
-  if [ &quot;$n&quot; -eq 1 ]; then
-    cp &quot;$found&quot; testme.har &amp;&amp; chmod 600 testme.har &amp;&amp; echo &quot;FOUND: copied $found to testme.har. Delete the original when the test is done.&quot;
-  elif [ &quot;$n&quot; -gt 1 ]; then
-    echo &quot;INCONCLUSIVE: $n HAR files are newer than testme.txt. Copy the right one to ~/i4departure/testme/testme.har:&quot;; echo &quot;$found&quot;; exit 1
-  else
-    echo &quot;INCONCLUSIVE: no HAR file newer than testme.txt exists under your home folder or /tmp, so the export was never saved. In the browser, open DevTools, Network tab, click the download arrow (Export HAR), save the file anywhere, then run this check again.&quot;; exit 1
-  fi
-fi
-jq -e '.log.entries | length &gt; 0' testme.har &gt;/dev/null 2&gt;&amp;1 || { echo &quot;INCONCLUSIVE: testme.har is not valid HAR JSON&quot;; exit 1; }
-c=$(jq -r '[.log.entries[]? | (.request.headers[]?, .response.headers[]?) | select((.name | ascii_downcase) == &quot;cookie&quot; or (.name | ascii_downcase) == &quot;set-cookie&quot; or (.name | ascii_downcase) == &quot;authorization&quot;) | select(.value != &quot;&quot;)] | length' testme.har)
-if [ &quot;$c&quot; -gt 0 ]; then echo &quot;INCONCLUSIVE: testme.har holds $c cookie or authorization values. Export it again without them, then delete this file.&quot;; exit 1; fi
-n=$(jq -r '[.log.entries[]?.request | select((.postData.text // &quot;&quot;) | test(&quot;testme\\.txt&quot;))] | length' testme.har)
-echo &quot;OK: valid HAR, no credentials, $n request(s) name testme.txt&quot;
-if [ &quot;$n&quot; -eq 0 ]; then echo &quot;NOTE: no request names testme.txt, so the upload may not be in this log.&quot;; fi
-)
-If it printed OK, run the hunt:
-I confirm this is a company-approved AI workspace for this data.
-Destinations: ~/i4departure/destinations.txt
-Data: ~/i4departure/testme/testme.har, ~/i4departure/testme/testme.txt
-Time zone: this machine's local time zone, from the offset shown by date +%z.
-Output folder: ~/i4departure/testme (create it with mode 700 if it is missing)
-Report file name: report.md. Replace the report of any earlier run in that folder.
-testme.txt is supplied for matching. Its presence in this list is not evidence that it was sent.
-Use only the shell tools the instructions list. Do not use Python or create script files.
-Windows: this is a PC and the shell is Git Bash. Use powershell.exe only for the event-log commands this runbook shows. Unix file modes are not enforced on Windows.
-Do not save intermediate results. Delete the work folder before the run ends.
-When done, show report.md here. Then state the result:
-- PASS only if testme.har shows an upload and the event table has an Attachment row with file name testme.txt and destination ChatGPT.
-- FAIL if the HAR was read and that row is missing or wrong, and say why.
-- INCONCLUSIVE if testme.har is missing, invalid or refused. A missing file is never a FAIL.
-Do not change the data or the report to reach a PASS.
-</code></pre></div>
-<p>Expected row:</p>
-<table>
-<thead>
-<tr>
-<th>Event type</th>
-<th>File name</th>
-<th>File type</th>
-<th>File size</th>
-<th>Destination</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Attachment</td>
-<td>testme.txt</td>
-<td>text</td>
-<td>1,572,864 bytes (declared size)</td>
-<td>ChatGPT</td>
-</tr>
-</tbody>
-</table>
-<p>The HAR may contain session details. Delete <code>testme.har</code> when the test is done.</p>
-<p><strong>Step 4-d. Visibility probe (Claude Code) (optional)</strong></p>
-<p>This asks a different question: can this host's own logs show a visit to a watchlist destination at all? <strong>This is the only step in the runbook that uses the network.</strong> The prompt makes one DNS lookup of <code>chatgpt.com</code>, then looks for it in the last 5 minutes of the journal:</p>
-<div class="cb"><button class="copy" type="button">Copy</button><pre><code>Visibility probe. Use shell tools only; do not use Python or create script files. Do not use sudo. Do not print log content.
-Windows: this is a PC and the shell is Git Bash. Use powershell.exe only for the event-log commands this runbook shows. Unix file modes are not enforced on Windows.
-1. Run exactly this one command, then note the time it printed: powershell.exe -NoProfile -Command &quot;Resolve-DnsName chatgpt.com | Out-Null&quot;; date -u +%FT%TZ. It does one DNS lookup of chatgpt.com. It is the only network use allowed in this probe.
-2. Create ~/i4departure/testme/work with mode 700. Export the last 5 minutes of the Windows DNS Client event log into it, using this one command and no other PowerShell: powershell.exe -NoProfile -Command - &lt;&lt;'PS' with the same script as the Step 3 export command but .AddMinutes(-5) in place of .AddDays(-14), piped through head -c 2147483649.
-3. Using the hostname matching rules built from ~/i4departure/destinations.txt (SKILL.md, Before you start, Watchlist check), count the records that name chatgpt.com. Print only the count and the names of the programs that wrote them.
-4. State VISIBLE if at least one record names chatgpt.com. Otherwise state NOT VISIBLE: this PC's DNS Client log cannot show even a visit to a watchlist destination, so add DNS, proxy or endpoint logs as sources in Step 3.
-5. Delete the work folder before the run ends.
-</code></pre></div>
-<p>The result is VISIBLE or NOT VISIBLE. It is not a PASS or FAIL.</p>
-<h3 id="known-limits">Known limits</h3>
+<h3>Step 3 options</h3>
 <ul>
-<li>This runbook has not been run on a PC. The commands were adapted from the Linux version and only syntax-checked on Linux. Git Bash may lack some listed tools (<code>unzip</code> and <code>uuidgen</code> in particular); Step 1-b reports any that are missing. Treat the first run as a test and report problems.</li>
-<li>Windows does not record DNS lookups by default. The DNS Client event log must be turned on by an administrator, and this runbook does not do that. Without it, Step 3 finds no host names, and Step 4-d reports NOT VISIBLE. A proxy, DNS or endpoint export is the better source.</li>
-<li>No report has been produced with shell tools only under the current rules. The Step 2 security check has not been run as written. Detection of a known upload on a real capture has not been verified. Step 4-a tests the detector on synthetic HAR files, and Steps 4-b and 4-c test it on a real HAR.</li>
-<li>The Step 4-a fixtures are synthetic. Their request shape is modelled on ChatGPT's upload flow and has not been checked against a real capture.</li>
-<li><code>destinations.txt</code> was last checked on 2026-11-26. The hunt warns when that date is more than 92 days old, so review the watchlist after 2027-02-26.</li>
-<li>Step 3 replaces the contents of <code>report/</code>. Copy it elsewhere first if you want to keep that report.</li>
+<li>Each run exports the DNS Client event log to <code>specs/</code> and reads only the newest one. Each export is capped at 1 GB, keeping the newest records, so a busy system may cover less than 14 days. Delete old exports you no longer need.</li>
+<li>All other manifest files are read. The volume baseline needs 14 days.</li>
+<li>Sensitivity ratings need DLP/CASB events, upload logs with file names, labels or hashes, or TLS inspection records. To match a file, add a copy to <code>Sources:</code>.</li>
+<li>Time zone: e.g. <code>Time zone: America/Los_Angeles</code>.</li>
+<li><code>/etc/hosts</code> and <code>id</code> name only this PC's hosts and current user. Supply mappings for others as extra lines in Step 3-b, not in <code>specs/</code>.</li>
+<li>Other optional lines: user/department mapping, corporate AI account IDs, codenames, sensitive systems (30-minute pre-upload check), data definitions or labels, TLS coverage, time window, exclusions.</li>
 </ul>
+<h3>Known limits</h3>
+<ul>
+<li>This runbook has not been run on a PC. It was adapted from the Linux version and only syntax-checked on Linux. Git Bash may lack some listed tools. Treat the first run as a test and report problems.</li>
+<li>Windows does not record DNS lookups by default. An administrator must turn on the DNS Client event log. Without it, supply proxy, DNS or endpoint logs.</li>
+<li>The exported records hold time, event ID and message, with no user field, so the user column may read "not visible".</li>
+<li>The test send writes no Windows event log line. Whether any log records the upload is unverified.</li>
+<li>No report has been produced with shell tools only under current rules. The security check has not been run as written. Detection of a known upload on a real capture is unverified.</li>
+<li>HTTP 401 shows an upload was attempted, not that it was accepted or stored. The send record is setup's own note; only a "seen in logs" mark shows that your logs record uploads.</li>
+<li>Watchlist last checked 2026-11-26; review after 2027-02-26.</li>
+</ul>
+</div></details>
+
 <script>
 document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
 var t=b.parentNode.querySelector('code').innerText;
 navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)},function(){b.textContent='Copy failed'});});});
+
+var chapters=Array.prototype.slice.call(document.querySelectorAll('details.ch'));
+function setAll(v){chapters.forEach(function(d){d.open=v})}
+document.getElementById('expandAll').addEventListener('click',function(){setAll(true)});
+document.getElementById('collapseAll').addEventListener('click',function(){setAll(false)});
+function openHash(){var d=document.getElementById(location.hash.slice(1));if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView()}}
+window.addEventListener('hashchange',openHash);openHash();
+var before=[];
+window.addEventListener('beforeprint',function(){before=chapters.map(function(d){return d.open});setAll(true)});
+window.addEventListener('afterprint',function(){chapters.forEach(function(d,i){d.open=before[i]})});
 </script></body></html>
