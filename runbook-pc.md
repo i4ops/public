@@ -1,4 +1,4 @@
-# Want to KNOW your sensitive data is secure with AI? -- i4ops.ai
+# Is your data secure with AI? Are you sure? -- i4ops.ai
 
 Version 1, 2026-12-02. Windows 10 and 11 only. Not yet tested on a PC.
 
