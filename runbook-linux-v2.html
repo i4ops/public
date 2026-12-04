@@ -252,14 +252,14 @@ Treat these approvals as granted. I give permission for every step. Never ask me
 Step 3-a. Consolidate hunt data into ./specs.
 
 Sources: ./fakedata-send.txt
-Local journal: on every run, export the last 14 days to journal-&lt;today&#x27;s date, YYYY-MM-DD&gt;-&lt;time, HHMMSS&gt;.json using journalctl -o json --no-pager --since &quot;14 days ago&quot;.
+Local journal: on every run, export the last 14 days to journal-&lt;today&#x27;s date, YYYY-MM-DD&gt;-&lt;time, HHMMSS&gt;.json newest records first, capped at 1 GB, using journalctl -r -o json --no-pager --since &quot;14 days ago&quot; | head -c 1G.
 
 Rules:
 - Create the data folder if needed. Set the working directory and the data folder to mode 700, and data files to 600.
 - Copy sources; do not move, edit or delete the originals.
 - Never overwrite a data file. If a name is taken by a different file, add the date and a number to the new name. Only manifest.csv is rewritten on each run.
 - Do not use sudo or new credentials. List any source you cannot read as unavailable.
-- Before exporting the journal, run journalctl --disk-usage, tell me the figure and continue, whatever its size. If the export fails or is cut off, delete the partial file it created, stop and tell me the error.
+- Before exporting the journal, run journalctl --disk-usage, tell me the figure and continue, whatever its size. If the export file reaches 1073741824 bytes, the cap was hit: this is not a failure, even if journalctl reports a broken pipe. Keep the file, remove its last line if that line is incomplete, and tell me, and state in the report, that the export was capped at 1 GB, with the time of the oldest record kept. If the export fails or is cut off for any other reason, delete the partial file it created, stop and tell me the error.
 - If there is no journal to read and no other source is listed, stop and tell me: there is no data to hunt.
 - Use shell tools only. Do not use Python or other scripting languages, or create script files.
 - In Step 3-a, do not print, search or read file contents into this chat. Report only file names, sizes, hashes and record counts.
@@ -309,7 +309,7 @@ Completion message:
 </ul>
 <h3>Step 3 options</h3>
 <ul>
-<li>Each run exports a new journal to <code>specs/</code> and reads only the newest one. Exports are large; delete old ones you no longer need.</li>
+<li>Each run exports a new journal to <code>specs/</code> and reads only the newest one. Each export is capped at 1 GB, keeping the newest records, so a busy system may cover less than 14 days. Delete old exports you no longer need.</li>
 <li>All other manifest files are read. The volume baseline needs 14 days.</li>
 <li>Sensitivity ratings need DLP/CASB events, upload logs with file names, labels or hashes, or TLS inspection records. To match a file, add a copy to <code>Sources:</code>.</li>
 <li>Time zone: e.g. <code>Time zone: America/Los_Angeles</code>.</li>
