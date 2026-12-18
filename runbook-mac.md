@@ -10,7 +10,13 @@ Data escaping? i4 Zero Exfil from i4ops.ai secures it and brings the AI to your 
 
 ## 1. Runbook: Setup
 
-Open Claude Code in an empty folder (not your home folder) and paste this. Setup also uploads the made-up test file `fakedata.csv` to `api.openai.com` without an API key; run it again before each report.
+**First, in a terminal**, create a new empty folder and start Claude Code in it:
+
+```
+d=~/i4depart-$(date +%Y%m%d-%H%M%S); mkdir "$d" && cd "$d" && claude
+```
+
+**Then paste the prompt below at the Claude Code prompt, not in the terminal.** Setup also uploads the made-up test file `fakedata.csv` to `api.openai.com` without an API key; run it again before each report.
 
 ````
 Set up the ai-data-departure hunt on this host, then check the setup and security. Complete Parts 1 and 2 before any user data is accessed, then do Part 3.

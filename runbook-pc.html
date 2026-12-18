@@ -27,7 +27,9 @@ details.ch>summary h2{display:inline;margin:0;border:0;font-size:1.2rem}
 <div class="bar"><button type="button" id="expandAll">Expand all</button><button type="button" id="collapseAll">Collapse all</button></div>
 
 <details class="ch" id="setup"><summary><h2>1. Runbook: Setup</h2></summary><div>
-<p>Install <a href="https://gitforwindows.org">Git for Windows</a> first. Open Claude Code in an empty folder (not your home folder) and paste this. Setup also uploads the made-up test file <code>fakedata.csv</code> to <code>api.openai.com</code> without an API key; run it again before each report.</p>
+<p>Install <a href="https://gitforwindows.org">Git for Windows</a> first. <strong>First, in a terminal</strong>, create a new empty folder and start Claude Code in it:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><code>d=~/i4depart-$(date +%Y%m%d-%H%M%S); mkdir &quot;$d&quot; &amp;&amp; cd &quot;$d&quot; &amp;&amp; claude</code></pre></div>
+<p><strong>Then paste the prompt below at the Claude Code prompt, not in the terminal.</strong> Setup also uploads the made-up test file <code>fakedata.csv</code> to <code>api.openai.com</code> without an API key; run it again before each report.</p>
 <div class="cb"><button class="copy" type="button">Copy</button><pre><code>Set up the ai-data-departure hunt on this host, then check the setup and security. Complete Parts 1 and 2 before any user data is accessed, then do Part 3.
 
 Rules for the whole run:
